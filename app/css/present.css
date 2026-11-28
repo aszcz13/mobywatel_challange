@@ -1,1 +1,662 @@
-/* STUB — replaced by agent B */
+/* ==========================================================================
+   E2 — szybkie okazanie (present, present-qr). Prefiks .pr-
+   Karta w kolorze dokumentu: hologram (gradient tęczowy + guilloche + orzeł),
+   żywy zegar, kod QR z odliczaniem, symulacja zrzutu ekranu.
+   ========================================================================== */
+
+/* ---------- Kolory dokumentów (theme z MO.data) ---------- */
+.pr {
+  --a: #0a6be0;
+  --b: #0047b3;
+  --acc: #9fd0ff;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: #fff;
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  isolation: isolate;
+  perspective: 1100px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  background: linear-gradient(162deg, var(--a) 0%, var(--b) 100%);
+}
+.pr--dowod   { --a: #0a6be0; --b: #0047b3; --acc: #9fd0ff; }
+.pr--emeryt  { --a: #0f8f7e; --b: #0b5e66; --acc: #9ff5e2; }
+.pr--student { --a: #6b3fd4; --b: #3b1f8c; --acc: #d7c6ff; }
+.pr--pj      { --a: #c2185b; --b: #7b1340; --acc: #ffc2dc; }
+
+.pr-tilt {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+/* Warstwy tła: światło, włókna jak w banknocie, guilloche, orzeł. */
+.pr-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(90% 60% at 88% 4%, rgba(255, 255, 255, .26), rgba(255, 255, 255, 0) 62%),
+    radial-gradient(120% 70% at 0% 110%, rgba(0, 0, 0, .34), rgba(0, 0, 0, 0) 70%);
+}
+.pr-lines {
+  position: absolute;
+  inset: 0;
+  opacity: .55;
+  background: repeating-linear-gradient(115deg, rgba(255, 255, 255, .05) 0 1px, rgba(255, 255, 255, 0) 1px 9px);
+  pointer-events: none;
+}
+.pr-guil {
+  position: absolute;
+  right: -210px;
+  top: -120px;
+  width: 520px;
+  height: 520px;
+  opacity: .32;
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+  will-change: transform;
+}
+.pr-guil svg { display: block; width: 100%; height: 100%; }
+.pr-emblem {
+  position: absolute;
+  right: -92px;
+  top: 236px;
+  width: 250px;
+  height: 250px;
+  opacity: .16;
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* Hologram: tęcza (conic) pod kursorem / ruchem telefonu + pasmo połysku. */
+.pr-sheen {
+  position: absolute;
+  inset: -45%;
+  z-index: 3;
+  pointer-events: none;
+  background:
+    conic-gradient(from 210deg at 50% 50%, #ff8ad8, #ffe07a, #8dffc4, #7fd3ff, #b8a2ff, #ff8ad8);
+  mix-blend-mode: color-dodge;
+  opacity: .2;
+  -webkit-mask-image: radial-gradient(closest-side at 50% 42%, #000 18%, rgba(0, 0, 0, .2) 62%, transparent 100%);
+          mask-image: radial-gradient(closest-side at 50% 42%, #000 18%, rgba(0, 0, 0, .2) 62%, transparent 100%);
+  will-change: transform;
+}
+.pr-band {
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  left: 0;
+  width: 62%;
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(100deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, .16) 38%,
+    rgba(255, 255, 255, .5) 50%,
+    rgba(160, 255, 230, .22) 58%,
+    rgba(255, 255, 255, 0) 100%);
+  mix-blend-mode: overlay;
+  transform: translate3d(-120%, 0, 0);
+  animation: pr-sweep 6.5s linear infinite;
+  will-change: transform;
+}
+@keyframes pr-sweep {
+  0%   { transform: translate3d(-120%, 0, 0); }
+  36%  { transform: translate3d(260%, 0, 0); }
+  100% { transform: translate3d(260%, 0, 0); }
+}
+
+/* Fallback bez czujnika (6 s, pętla CSS). Nadpisuje ruch JS. */
+.pr--auto .pr-sheen { animation: pr-idle-sheen 6s ease-in-out infinite alternate; }
+.pr--auto .pr-guil  { animation: pr-idle-guil 6s ease-in-out infinite alternate; }
+@keyframes pr-idle-sheen { from { transform: translate3d(-130px, -60px, 0); } to { transform: translate3d(130px, 60px, 0); } }
+@keyframes pr-idle-guil  { from { transform: translate3d(30px, 20px, 0); }   to { transform: translate3d(-30px, -20px, 0); } }
+
+/* ---------- Treść ---------- */
+.pr-content {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 60px 22px 30px;
+  box-sizing: border-box;
+}
+.pr-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+}
+.pr-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 700 12px/16px var(--sans);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  opacity: .92;
+}
+.pr-close,
+.pr-qr-refresh {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(255, 255, 255, .18);
+  -webkit-backdrop-filter: blur(10px);
+          backdrop-filter: blur(10px);
+  transition: transform .18s var(--ease), background-color .2s;
+}
+.pr-close:active,
+.pr-qr-refresh:active { transform: scale(.94); }
+.pr-close:hover,
+.pr-qr-refresh:hover { background: rgba(255, 255, 255, .28); }
+.pr-close:focus-visible,
+.pr-qr-refresh:focus-visible,
+.pr-cta:focus-visible,
+.pr-cmp-x:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+.pr-issuer {
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 600 13px/18px var(--sans);
+  opacity: .92;
+}
+.pr-badge {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: #fff;
+  box-shadow: 0 6px 16px -8px rgba(0, 0, 0, .5);
+}
+.pr-badge img { width: 22px; height: 22px; display: block; }
+
+.pr-hero { margin-top: 26px; }
+.pr-kicker {
+  font: 700 11px/14px var(--sans);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  opacity: .78;
+}
+.pr-status {
+  margin-top: 6px;
+  font: 800 58px/.92 var(--sans);
+  letter-spacing: -.035em;
+  white-space: nowrap;
+  text-shadow: 0 2px 22px rgba(0, 0, 0, .18);
+}
+.pr-status.is-off { opacity: .9; }
+.pr-tick {
+  display: inline-block;
+  margin-left: .16em;
+  font-size: .6em;
+  color: var(--acc);
+  transform: translateY(-.16em);
+}
+.pr-status.is-off .pr-tick { color: #ffb3b3; }
+.pr-name {
+  margin-top: 14px;
+  font: 700 22px/28px var(--sans);
+  letter-spacing: -.01em;
+}
+.pr-claim {
+  margin-top: 4px;
+  font: 500 15px/21px var(--sans);
+  opacity: .88;
+}
+.pr-attrs {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pr-pill {
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .18);
+  border: 1px solid rgba(255, 255, 255, .3);
+  font: 600 13px/16px var(--sans);
+}
+
+/* Szkło: co widzi kontroler. */
+.pr-person {
+  margin-top: 26px;
+  padding: 16px 18px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, .13);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+          backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, .2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 18px 40px -24px rgba(0, 0, 0, .5);
+}
+.pr-label {
+  font: 700 11px/14px var(--sans);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  opacity: .78;
+}
+.pr-who {
+  margin-top: 6px;
+  font: 700 26px/30px var(--sans);
+  letter-spacing: -.01em;
+}
+.pr-who--none {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 20px;
+  line-height: 26px;
+}
+.pr-who--none svg { color: var(--acc); }
+.pr-sub {
+  margin-top: 2px;
+  font: 500 14px/20px var(--sans);
+  opacity: .8;
+}
+.pr-valid {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, .2);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 600 14px/18px var(--sans);
+}
+
+/* Dół: zegar, podpis, przycisk, mikrodruk. */
+.pr-foot {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.pr-clockrow {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+.pr-clock {
+  font: 700 40px/44px var(--sans);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.01em;
+}
+.pr-date {
+  margin-top: 2px;
+  font: 500 14px/18px var(--sans);
+  opacity: .82;
+}
+.pr-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .22);
+  font: 800 11px/14px var(--sans);
+  letter-spacing: .14em;
+  white-space: nowrap;
+  margin-bottom: 6px;
+}
+.pr-live-dot {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #5dff9b;
+}
+.pr-live-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: #5dff9b;
+  animation: pr-ring 1.6s cubic-bezier(.2, .6, .3, 1) infinite;
+}
+@keyframes pr-ring {
+  0%   { transform: scale(1);  opacity: .75; }
+  100% { transform: scale(3.4); opacity: 0; }
+}
+.pr-caveat {
+  margin: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font: 500 13px/18px var(--sans);
+  opacity: .86;
+}
+.pr-caveat svg { margin-top: 1px; flex: 0 0 auto; }
+.pr-cta {
+  width: 100%;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: 18px;
+  background: #fff;
+  color: var(--b);
+  font: 700 16px/20px var(--sans);
+  letter-spacing: -.01em;
+  box-shadow: 0 16px 32px -14px rgba(0, 0, 0, .55), inset 0 -2px 0 rgba(0, 0, 0, .06);
+  transition: transform .18s var(--ease), opacity .2s;
+}
+.pr-cta:active { transform: scale(.98); }
+.pr-cta[aria-busy="true"] { opacity: .75; }
+.pr-micro {
+  overflow: hidden;
+  white-space: nowrap;
+  font: 600 8.5px/10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: .22em;
+  opacity: .4;
+  text-align: center;
+}
+
+/* Gdy ekran jest zamrożony (klon zrzutu) — żadnych animacji. */
+.pr-frozen,
+.pr-frozen * {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* ---------- Przejście „zrzutu” ---------- */
+.pr-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+}
+.pr-flash.on { animation: pr-flash .5s ease-out both; }
+@keyframes pr-flash {
+  0%   { opacity: 0; }
+  12%  { opacity: .95; }
+  100% { opacity: 0; }
+}
+.pr-shot {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+.pr-shot-inner {
+  position: absolute;
+  inset: 0;
+}
+.pr-shot-frame {
+  position: absolute;
+  inset: -14px -14px -58px -14px;
+  border-radius: 58px;
+  background: #fbfaf6;
+  box-shadow: 0 30px 60px -18px rgba(0, 0, 0, .6);
+  opacity: 0;
+}
+.pr-cmp {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 6;
+  padding: 22px 22px 30px;
+  border-radius: 30px 30px 0 0;
+  background: rgba(12, 14, 20, .94);
+  -webkit-backdrop-filter: blur(18px);
+          backdrop-filter: blur(18px);
+  color: #fff;
+  box-shadow: 0 -20px 50px -10px rgba(0, 0, 0, .5);
+  transform: translate3d(0, 104%, 0);
+  transition: transform .6s var(--ease);
+  pointer-events: auto;
+}
+.pr-cmp.on { transform: translate3d(0, 0, 0); }
+.pr-cmp-kick {
+  font: 700 11px/14px var(--sans);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  opacity: .6;
+}
+.pr-cmp-rows {
+  margin-top: 12px;
+  display: grid;
+  gap: 10px;
+}
+.pr-cmp-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .06);
+  border: 1px solid rgba(255, 255, 255, .08);
+}
+.pr-cmp-row > i {
+  width: 10px;
+  height: 10px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+}
+.pr-cmp-row.is-red > i { background: #ff5a5a; box-shadow: 0 0 14px rgba(255, 90, 90, .7); }
+.pr-cmp-row.is-green > i { background: #5dff9b; box-shadow: 0 0 14px rgba(93, 255, 155, .7); }
+.pr-cmp-t { flex: 1; min-width: 0; }
+.pr-cmp-t small {
+  display: block;
+  font: 600 12px/16px var(--sans);
+  opacity: .7;
+}
+.pr-cmp-t b {
+  font: 700 24px/28px var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+.pr-cmp-row.is-red .pr-cmp-t b { color: #ff9a9a; }
+.pr-cmp-row.is-green .pr-cmp-t b { color: #8dffbb; }
+.pr-cmp-row > span {
+  font: 700 11px/14px var(--sans);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  opacity: .7;
+}
+.pr-cmp-say {
+  margin: 14px 0 0;
+  font: 600 15px/21px var(--sans);
+}
+.c-red { color: #ff9a9a; }
+.c-green { color: #8dffbb; }
+.pr-cmp-x {
+  margin-top: 16px;
+  width: 100%;
+  min-height: 48px;
+  border-radius: 16px;
+  background: #fff;
+  color: #111216;
+  font: 700 15px/20px var(--sans);
+}
+
+/* ---------- present-qr ---------- */
+.pr-qrs { background: linear-gradient(170deg, var(--a) 0%, var(--b) 100%); }
+.pr-shade {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(80% 50% at 50% 34%, rgba(0, 0, 0, 0), rgba(0, 0, 0, .36));
+  pointer-events: none;
+}
+.pr-qr-content { padding-bottom: 30px; }
+.pr-qr-head { margin-top: 28px; }
+.pr-qr-title {
+  margin: 0;
+  font: 800 32px/36px var(--sans);
+  letter-spacing: -.02em;
+}
+.pr-qr-doc {
+  margin: 6px 0 0;
+  font: 500 15px/20px var(--sans);
+  opacity: .86;
+}
+.pr-qr-tile {
+  position: relative;
+  width: min(300px, 74vw);
+  aspect-ratio: 1 / 1;
+  margin: 26px auto 0;
+  padding: 22px;
+  box-sizing: border-box;
+  border-radius: 32px;
+  background: #fff;
+  box-shadow: 0 0 0 7px rgba(255, 255, 255, .16), 0 34px 70px -22px rgba(0, 0, 0, .6);
+  overflow: hidden;
+  transition: box-shadow .4s var(--ease);
+}
+.pr-qr-tile.is-scanned {
+  box-shadow: 0 0 0 7px rgba(93, 255, 155, .45), 0 34px 70px -22px rgba(0, 0, 0, .6);
+}
+.pr-qr-svg {
+  width: 100%;
+  height: 100%;
+}
+.pr-qr-svg svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  shape-rendering: crispEdges;
+}
+.pr-qr-fail {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  text-align: center;
+  color: #111216;
+  font: 600 14px/20px var(--sans);
+}
+.pr-qr-beam {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  top: 22px;
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, transparent, #34d27a, transparent);
+  box-shadow: 0 0 18px 4px rgba(52, 210, 122, .6);
+  opacity: 0;
+  pointer-events: none;
+}
+.pr-qr-beam.on { animation: pr-beam .9s ease-in-out both; }
+@keyframes pr-beam {
+  0%   { transform: translate3d(0, 0, 0); opacity: 0; }
+  15%  { opacity: 1; }
+  85%  { opacity: 1; }
+  100% { transform: translate3d(0, 256px, 0); opacity: 0; }
+}
+.pr-qr-ok {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #2e7d32;
+  color: #fff;
+  transform: scale(0);
+  transition: transform .5s var(--ease);
+  pointer-events: none;
+}
+.pr-qr-ok.on { transform: scale(1); }
+.pr-qr-meta {
+  margin-top: 22px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.pr-ring {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  flex: 0 0 auto;
+}
+.pr-ring > svg {
+  display: block;
+  width: 64px;
+  height: 64px;
+  transform: rotate(-90deg);
+}
+.pr-ring-trk {
+  fill: none;
+  stroke: rgba(255, 255, 255, .25);
+  stroke-width: 4;
+}
+.pr-ring-prg {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 4;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 1s linear;
+}
+.pr-ring b {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 700 18px/1 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+.pr-qr-ttlbox { min-width: 0; flex: 1; }
+.pr-qr-ttl { font: 700 16px/20px var(--sans); }
+.pr-qr-hint {
+  margin-top: 2px;
+  font: 500 13px/18px var(--sans);
+  opacity: .8;
+}
+.pr-qr-refresh { margin-left: auto; }
+.pr-qr-last {
+  margin: 16px 0 0;
+  font: 500 13px/18px var(--sans);
+  opacity: .82;
+}
+.pr-qr-say {
+  margin: 12px 0 0;
+  font: 500 14px/20px var(--sans);
+  opacity: .92;
+}
+.pr-qr-content .tech { margin-top: 14px; }
+
+/* ---------- Ruch ograniczony: zostaje statyczny gradient i zegar ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .pr *,
+  .pr *::before,
+  .pr *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .pr-sheen,
+  .pr-guil,
+  .pr-emblem { transform: none !important; }
+  .pr-band { display: none; }
+}
+
+/* ---------- Małe ekrany (375 px) ---------- */
+@media (max-width: 520px) {
+  .pr-content { padding-left: 20px; padding-right: 20px; }
+  .pr-status { font-size: 15vw; }
+  .pr-clock { font-size: 36px; line-height: 40px; }
+}
+@media (max-width: 359px) {
+  .pr-status { font-size: 14vw; }
+}

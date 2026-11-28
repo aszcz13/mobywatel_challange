@@ -229,7 +229,6 @@
 
     var card = root.querySelector('.pr-card');
     if (!card) return P.dispose;
-    var tilt = card.querySelector('.pr-tilt');
     var sheen = card.querySelector('.pr-sheen');
     var guil = card.querySelector('.pr-guil');
     var emblem = card.querySelector('.pr-emblem');
@@ -256,7 +255,6 @@
 
     function paint() {
       var x = cur.x, y = cur.y;
-      tilt.style.transform = 'rotateX(' + (-y * 4).toFixed(2) + 'deg) rotateY(' + (x * 5).toFixed(2) + 'deg)';
       sheen.style.transform = 'translate3d(' + (x * 130).toFixed(1) + 'px,' + (y * 95).toFixed(1) + 'px,0)';
       guil.style.transform = 'translate3d(' + (-x * 34).toFixed(1) + 'px,' + (-y * 26).toFixed(1) + 'px,0)';
       emblem.style.transform = 'translate3d(' + (x * 16).toFixed(1) + 'px,' + (y * 12).toFixed(1) + 'px,0)';
