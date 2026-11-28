@@ -109,13 +109,11 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 11.5px;
-  font-weight: 600;
-  line-height: 14px;
-  color: rgba(255, 255, 255, .8);
+  font: var(--t-cap);
+  color: rgba(255, 255, 255, .9);
   white-space: nowrap;
 }
-.lk-lockbadge svg { width: 12px; height: 12px; flex: 0 0 auto; }
+.lk-lockbadge svg { width: 14px; height: 14px; flex: 0 0 auto; }
 
 .lk-cards {
   display: flex;
@@ -181,10 +179,27 @@
   justify-content: space-between;
   gap: 8px;
   padding-right: 34px;
-  font-size: 13px;
-  line-height: 18px;
+  font-size: 14px;
+  line-height: 20px;
   font-weight: 600;
-  color: rgba(255, 255, 255, .78);
+  color: rgba(255, 255, 255, .82);
+}
+.lk-warnpill {
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding: 3px 9px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 196, 87, .2);
+  box-shadow: inset 0 0 0 1px rgba(255, 196, 87, .4);
+  color: #ffd88a;
+  font: var(--t-cap);
+  white-space: nowrap;
+}
+.lk-card--warn {
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255, 196, 87, .55),
+    inset 0 1px 0 rgba(255, 255, 255, .30),
+    0 22px 44px -26px rgba(4, 6, 24, .85);
 }
 .lk-who { font-variant-numeric: tabular-nums; color: rgba(255, 255, 255, .9); }
 
@@ -222,35 +237,55 @@
 .lk-pill {
   display: inline-block;
   padding: 5px 10px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, .16);
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, .18);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14);
-  font-size: 12.5px;
-  line-height: 16px;
+  font-size: 14px;
+  line-height: 20px;
   font-weight: 600;
   color: #fff;
 }
+.lk-pill-ck { display: inline-flex; vertical-align: -2px; margin-left: 4px; }
+.lk-pill-ck svg { width: 12px; height: 12px; }
 .lk-valid {
   margin-top: 10px;
-  font-size: 12.5px;
-  line-height: 16px;
-  color: rgba(255, 255, 255, .82);
+  font-size: 15px;
+  line-height: 20px;
+  color: rgba(255, 255, 255, .86);
 }
 .lk-person {
-  margin-top: 8px;
-  font-size: 13.5px;
-  line-height: 18px;
-  font-weight: 600;
-  color: rgba(255, 255, 255, .92);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 0;
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 700;
+  color: #fff;
+}
+.lk-person-ico {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  color: rgba(255, 255, 255, .85);
+}
+.lk-person-ico svg { width: 16px; height: 16px; }
+/* Poziom 3: imię i data pod linią, osobno od statusu. */
+.lk-card--l3 .lk-person {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, .18);
 }
 
 /* Pierścień postępu przytrzymania */
 .lk-ring {
   position: absolute;
-  bottom: 12px;
+  top: 12px;
   right: 12px;
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   opacity: 0;
   transform: rotate(-90deg);
   transition: opacity .2s var(--ease);
@@ -278,20 +313,32 @@
     0 0 0 1px rgba(220, 20, 60, .26),
     0 26px 50px -24px rgba(220, 20, 60, .55);
 }
+.lk-card--focus {
+  transform: scale(1.015);
+}
 .lk-card--focus .lk-status { font-size: 30px; line-height: 34px; margin-top: 8px; }
 .lk-card--focus .lk-pills { margin-top: 14px; }
+/* Pozostałe karty schodzą lekko w tle, gdy jedna jest na wierzchu. */
+.lk-card--focus ~ .lk-card { opacity: .9; }
 .lk-ctx {
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin-bottom: 8px;
-  font-size: 12.5px;
-  line-height: 16px;
-  font-weight: 700;
-  letter-spacing: .005em;
-  color: #ffd3dd;
+  gap: 10px;
+  margin-bottom: 10px;
+  font: 600 14px/20px var(--sans);
+  letter-spacing: -.005em;
+  color: #fff;
 }
-.lk-ctx svg { width: 15px; height: 15px; flex: 0 0 auto; color: #ffb3c2; }
+.lk-ctx-ico {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .2);
+}
+.lk-ctx-ico svg { width: 16px; height: 16px; }
 
 /* Stany specjalne: wyłączony / wygasły / nic nie widać */
 .lk-card--muted {
@@ -308,11 +355,21 @@
   display: grid;
   place-items: center;
   flex: 0 0 auto;
-  width: 36px;
-  height: 36px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, .12);
-  color: rgba(255, 255, 255, .85);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .14);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22);
+  color: #fff;
+}
+.lk-card--off { border: 1px solid rgba(255, 255, 255, .22); }
+.lk-card--off .lk-mt { font-size: 18px; line-height: 24px; }
+.lk-card--off .lk-ms { font-size: 15px; line-height: 22px; color: rgba(255, 255, 255, .86); }
+.lk-card--off .lk-action { width: 100%; }
+.lk-action--solid {
+  background: #fff;
+  color: #111216;
+  box-shadow: 0 12px 24px -14px rgba(4, 6, 24, .8);
 }
 .lk-mbody { min-width: 0; }
 .lk-mt {
@@ -324,19 +381,19 @@
 }
 .lk-ms {
   margin-top: 4px;
-  font-size: 13px;
-  line-height: 18px;
-  color: rgba(255, 255, 255, .8);
+  font-size: 14px;
+  line-height: 20px;
+  color: rgba(255, 255, 255, .86);
 }
 .lk-action {
-  margin-top: 10px;
+  margin-top: 12px;
   min-height: 44px;
-  padding: 0 16px;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, .16);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18);
+  padding: 0 18px;
+  border-radius: var(--r-btn);
+  background: rgba(255, 255, 255, .18);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22);
   color: #fff;
-  font: 600 14px/20px var(--sans);
+  font: 600 15px/20px var(--sans);
 }
 .lk-action:active { transform: scale(.98); }
 
@@ -344,10 +401,11 @@
 .lk-foot {
   margin-top: auto;
   display: grid;
-  grid-template-columns: 56px 1fr 56px;
+  grid-template-columns: 52px minmax(0, 1fr) 52px;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   padding-top: 24px;
+  padding-bottom: 8px;
 }
 .lk-fbtn {
   display: grid;
@@ -366,25 +424,26 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 4px;
   min-height: 56px;
   padding: 0 4px;
   text-align: center;
-  font-size: 14px;
-  line-height: 18px;
+  font-size: 15px;
+  line-height: 20px;
   font-weight: 600;
   letter-spacing: -.005em;
-  color: rgba(255, 255, 255, .94);
+  color: #fff;
+  white-space: nowrap;
   cursor: pointer;
   outline: none;
 }
 .lk-unlock:focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 12px; }
 .lk-unlock-chev {
   display: block;
-  opacity: .8;
+  opacity: .9;
   animation: lkNudge 1.8s ease-in-out infinite;
 }
-.lk-unlock-chev svg { display: block; width: 16px; height: 16px; transform: rotate(-90deg); }
+.lk-unlock-chev svg { display: block; width: 20px; height: 20px; transform: rotate(-90deg); }
 @keyframes lkNudge {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-4px); }
@@ -414,6 +473,7 @@
   .lk-stack { margin-top: 18px; }
   .lk-card { padding: 13px 16px 13px 20px; }
   .lk-card--focus { padding: 16px 18px 16px 22px; }
+  .lk-person { font-size: 16px; line-height: 22px; }
   .lk-status { font-size: 23px; line-height: 27px; }
   .lk-card--focus .lk-status { font-size: 26px; line-height: 30px; }
   .lk-pills { margin-top: 10px; }
@@ -424,6 +484,10 @@
   .lk-clock { font-size: 74px; line-height: 76px; }
   .lk-fbtn { width: 50px; height: 50px; }
   .lk-foot { grid-template-columns: 50px 1fr 50px; }
+  .lk-unlock { font-size: 14px; }
+}
+@media (max-width: 520px) {
+  .lk-unlock { font-size: 14px; line-height: 20px; }
 }
 
 /* ---------- Ruch ograniczony ---------- */
@@ -431,4 +495,5 @@
   .lk-bg::after { animation: none; }
   .lk-unlock-chev { animation: none; }
   .lk-card.is-holding .lk-ring-fg { animation: none; stroke-dashoffset: 0; }
+  .lk-card--focus { transform: none; }
 }

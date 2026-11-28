@@ -37,40 +37,53 @@
       '</svg>';
   }
 
+  /* Atrybut „Coś ✓” → tekst + ikona SVG (czytnik nie czyta znaku wyboru). */
+  function pillHtml(a) {
+    var ok = /\s*✓\s*$/.test(a);
+    var t = String(a).replace(/\s*✓\s*$/, '');
+    return '<span class="lk-pill">' + esc(t) +
+      (ok ? '<span class="lk-pill-ck" aria-hidden="true">' + ico('check', 12) + '</span>' : '') + '</span>';
+  }
+
   function docCard(d, lvl, index, focus, ctx) {
-    var cls = 'lk-card lk-card--l' + lvl + ' lk-th-' + esc(d.theme) + (focus ? ' lk-card--focus' : '');
+    var cls = 'lk-card lk-card--l' + lvl + ' lk-th-' + esc(d.theme) + (focus ? ' lk-card--focus' : '') +
+      (lvl === 3 && index === 0 ? ' lk-card--warn' : '');
     var ctxRow = focus && ctx !== 'none' && LOCATIVE[ctx]
-      ? '<div class="lk-ctx">' + ico(ctx, 15) + '<span>Jesteś w ' + LOCATIVE[ctx] + ' — ' +
+      ? '<div class="lk-ctx"><span class="lk-ctx-ico">' + ico(ctx, 16) + '</span><span>Jesteś w ' + LOCATIVE[ctx] + ': ' +
         esc(d.short.toLowerCase()) + ' na wierzchu</span></div>'
       : '';
+    var warnTop = lvl === 3 && index === 0;
     var head = '<div class="lk-head"><span>' + esc(d.short) + '</span>' +
-      (lvl === 2 && d.l2 ? '<span class="lk-who">' + esc(d.l2.name) + '</span>' : '') + '</div>';
+      (lvl === 2 && d.l2 ? '<span class="lk-who">' + esc(d.l2.name) + '</span>' : '') +
+      (warnTop ? '<span class="lk-warnpill">Widoczne dane osobowe</span>' : '') + '</div>';
     var warn = d.statusOk === false;
     var status = '<div class="lk-status' + (warn ? ' lk-status--warn' : '') + '">' +
       (warn ? '' : '<span class="lk-check">' + ico('check', 14) + '</span>') +
       '<span>' + esc(d.status) + '</span></div>';
     var pills = (d.attrs || []).length
-      ? '<div class="lk-pills">' + d.attrs.map(function (a) { return '<span class="lk-pill">' + esc(a) + '</span>'; }).join('') + '</div>'
+      ? '<div class="lk-pills">' + d.attrs.map(pillHtml).join('') + '</div>'
       : '';
     var valid = '<div class="lk-valid">' + esc(validText(d)) + '</div>';
     var person = lvl === 3 && d.l3
-      ? '<div class="lk-person">' + esc(d.l3.name + ' · ur. ' + d.l3.born) + '</div>'
+      ? '<div class="lk-person"><span class="lk-person-ico">' + ico('user', 16) + '</span><span>' +
+        esc(d.l3.name + ' · ur. ' + d.l3.born) + '</span></div>'
       : '';
     return '<div class="' + cls + '" role="button" tabindex="0" data-id="' + esc(d.id) + '" style="--i:' + index + '" ' +
-      'aria-label="' + esc(d.short + ': ' + d.status + '. Otwórz podgląd bez odblokowania') + '">' +
+      'aria-label="' + esc(d.short + ': ' + d.status + '. Dotknij, aby pokazać kontrolerowi bez odblokowania') + '">' +
       '<span class="lk-strip" aria-hidden="true"></span>' +
       ctxRow + head + status + pills + valid + person + ring() +
       '</div>';
   }
 
   function mutedCard(icon, title, sub, action) {
-    return '<div class="lk-card lk-card--muted" role="note" style="--i:0">' +
+    var solid = action && action.act === 'unlock';
+    return '<div class="lk-card lk-card--muted' + (solid ? ' lk-card--off' : '') + '" role="note" style="--i:0">' +
       '<div class="lk-mrow">' +
-        '<span class="lk-mico">' + ico(icon, 18) + '</span>' +
+        '<span class="lk-mico">' + ico(icon, 20) + '</span>' +
         '<div class="lk-mbody">' +
           '<div class="lk-mt">' + esc(title) + '</div>' +
           (sub ? '<div class="lk-ms">' + esc(sub) + '</div>' : '') +
-          (action ? '<button type="button" class="lk-action" data-act="' + esc(action.act) + '">' + esc(action.label) + '</button>' : '') +
+          (action ? '<button type="button" class="lk-action' + (solid ? ' lk-action--solid' : '') + '" data-act="' + esc(action.act) + '">' + esc(action.label) + '</button>' : '') +
         '</div>' +
       '</div>' +
       '</div>';
@@ -78,8 +91,9 @@
 
   function cardsHtml(s) {
     if (s.previewEnabled === false) {
-      return mutedCard('eyeOff', 'Podgląd wyłączony zdalnie',
-        '27.11, 14:02 · Odblokuj telefon, aby go włączyć ponownie', null);
+      return mutedCard('eyeOff', 'Podgląd jest wyłączony',
+        'Wyłączony zdalnie 27.11 o 14:02. Odblokuj telefon, żeby go włączyć.',
+        { act: 'unlock', label: 'Odblokuj i włącz podgląd' });
     }
     if (s.previewExpired) {
       return mutedCard('clock', 'Podgląd wygasł po 24 h bez odblokowania',
@@ -126,7 +140,7 @@
           '<header class="lk-wh">' +
             '<img class="lk-emblem" src="assets/icon-mobywatel.svg" alt="" width="18" height="18">' +
             '<span class="lk-brand">mObywatel</span>' +
-            '<span class="lk-lockbadge">' + ico('lock', 12) + '<span>Pełne dane po odblokowaniu</span></span>' +
+            '<span class="lk-lockbadge">' + ico('lock', 14) + '<span>Więcej po odblokowaniu</span></span>' +
           '</header>' +
           '<div class="lk-cards" data-lk="cards">' + cardsHtml(s) + '</div>' +
           String(MO.ui.techTag(['enclave', 'sdjwt', 'widget'])) +
@@ -261,8 +275,11 @@
 
       var act = t.closest('[data-act]');
       if (act) {
-        if (act.getAttribute('data-act') === 'settings' && MO.router.has('settings')) {
+        var what = act.getAttribute('data-act');
+        if (what === 'settings' && MO.router.has('settings')) {
           MO.router.go('settings', {}, { transition: 'up' });
+        } else if (what === 'unlock') {
+          unlock();
         }
         return;
       }

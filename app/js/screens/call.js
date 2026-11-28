@@ -9,34 +9,46 @@
   var NUM_ZUS = '+48 22 560 16 00';
   var NUM_OBCY = '+44 20 7946 0123';
   var PANEL_MS = 800;     // panel mObywatela wsuwa się po 0,8 s
-  var REVEAL_MS = 2000;   // werdykt po „Sprawdzam połączenie…”
+  var REVEAL_MS = 1800;   // werdykt po „Sprawdzam, czy ta rozmowa jest prawdziwa”
   var HOLD_MS = 2000;     // „Ktoś mnie naciska”: przytrzymanie 2 s
   var LOCK_MS = 24 * 60 * 60 * 1000;
   var RING_R = 18;
   var RING_C = 2 * Math.PI * RING_R;
 
+  // word: jedno słowo na werdykt (czytelne z metra, obok ikony); head: pełne zdanie.
   var VERDICTS = {
     green: {
-      number: NUM_ZUS, label: 'ZUS Siedlce',
+      number: NUM_ZUS, label: 'ZUS Siedlce', word: 'Bezpiecznie',
       head: 'Połączenie potwierdzone',
-      body: 'Dzwoni p. Anna Kowalska, ZUS Siedlce. Kod rozmowy: <strong>4821</strong>. Poproś ją, żeby go podała.'
+      body: 'Dzwoni Anna Kowalska z ZUS w Siedlcach. Poproś o kod rozmowy: <strong>4821</strong>. Jeśli nie zna kodu, rozłącz się.'
     },
     red: {
-      number: NUM_ZUS, label: 'ZUS Siedlce',
-      head: 'To prawie na pewno oszust',
-      body: 'Ten numer ZUS nigdy nie dzwoni (baza UKE: tylko przychodzące). Rozłącz się.'
+      number: NUM_ZUS, label: 'ZUS Siedlce', word: 'Oszustwo',
+      head: 'Nie odbieraj: to wygląda na oszustwo',
+      body: 'ZUS nigdy nie dzwoni z tego numeru. Numer służy tylko do połączeń przychodzących. Rozłącz się.'
     },
     yellow: {
-      number: NUM_ZUS, label: 'ZUS Siedlce',
-      head: 'Numer prawdziwy, ale rozmowy nikt nie zgłosił',
-      body: 'Rozłącz się i oddzwoń sam.'
+      number: NUM_ZUS, label: 'ZUS Siedlce', word: 'Uwaga',
+      head: 'Numer prawdziwy, rozmowa niezgłoszona',
+      body: 'Rozłącz się i zadzwoń sam na oficjalną infolinię.'
     },
     unknown: {
-      number: NUM_OBCY, label: 'Numer zagraniczny, brak w rejestrach',
+      number: NUM_OBCY, label: 'Numer zagraniczny, brak w rejestrach', word: 'Nieznany',
       head: 'Nieznany numer',
-      body: 'ZUS nigdy nie prosi o kod BLIK, przelew ani instalację aplikacji.'
+      body: 'ZUS nigdy nie prosi o kod BLIK, przelew ani instalację aplikacji. Nie podawaj żadnych kodów. Rozłącz się.'
     }
   };
+
+  // Ikony werdyktu (kształt + słowo, nie sam kolor: WCAG 1.4.1).
+  var VICON = {
+    green: '<circle cx="12" cy="12" r="9.5"/><path d="M7.6 12.4l2.9 2.9 5.9-6.1"/>',
+    red: '<circle cx="12" cy="12" r="9.5"/><path d="M8.8 8.8l6.4 6.4M15.2 8.8l-6.4 6.4"/>',
+    yellow: '<path d="M12 3.6 21.6 20H2.4z"/><path d="M12 10.2v4.4M12 17.3v.2"/>',
+    unknown: '<circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.4a2.8 2.8 0 1 1 3.8 2.6c-.7.3-1.1.9-1.1 1.6v.3"/><path d="M12 17.2v.2"/>'
+  };
+  function vicon(key) {
+    return '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + VICON[key] + '</svg>';
+  }
 
   var HANDSET = '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>';
 
@@ -120,18 +132,19 @@
     var V = VERDICTS[key];
     var acts = '';
     if (key === 'red') {
-      acts = '<div class="cl-acts"><button type="button" class="cl-act cl-act-red" data-act="cert">Zgłoś do CERT</button></div>';
+      acts = '<div class="cl-acts"><button type="button" class="cl-act cl-act-red" data-act="cert">Zgłoś oszustwo</button>' +
+        '<p class="cl-act-note">Zgłoszenie trafi do zespołu CERT Polska.</p></div>';
     } else if (key === 'yellow') {
-      acts = '<div class="cl-acts"><button type="button" class="cl-act cl-act-amber" data-act="info">Zadzwoń na oficjalną infolinię ZUS 22\u00a0560\u00a016\u00a000</button></div>';
+      acts = '<div class="cl-acts"><button type="button" class="cl-act cl-act-amber" data-act="info">Zadzwoń na infolinię ZUS: 22\u00a0560\u00a016\u00a000</button></div>';
     }
     return '<div class="cl-verdict">' +
       '<div class="cl-vhead">' +
         '<button type="button" class="cl-vmain" data-why aria-label="Dlaczego? ' + esc(V.head) + '">' +
-          '<span class="cl-shield" aria-hidden="true">' + ic('shield', 26) + '</span>' +
-          '<span class="cl-vtxt"><span class="cl-vsub">mObywatel · sprawdzenie</span>' +
-          '<span class="cl-vtitle">' + esc(V.head) + '</span></span>' +
+          '<span class="cl-vicon" aria-hidden="true">' + vicon(key) + '</span>' +
+          '<span class="cl-vtxt"><span class="cl-vword">' + esc(V.word) + '</span>' +
+          '<span class="cl-vtitle"' + (key === 'red' ? ' role="alert"' : '') + '>' + esc(V.head) + '</span></span>' +
         '</button>' +
-        '<button type="button" class="cl-speak" data-speak aria-label="Przeczytaj głosem" disabled>' + ic('speaker', 24) + '</button>' +
+        '<button type="button" class="cl-speak" data-speak aria-label="Przeczytaj na głos" disabled>' + ic('speaker', 24) + '</button>' +
       '</div>' +
       '<div class="cl-vbody">' +
         '<p class="cl-vmsg">' + V.body + '</p>' +
@@ -158,7 +171,7 @@
 
   function callHtml(key) {
     var V = VERDICTS[key];
-    var hold = key !== 'green';
+    var hold = key === 'yellow' || key === 'unknown'; // „Ktoś mnie naciska” tylko przy niepewnych werdyktach
     return '<section class="cl-call cl-v-' + key + '" data-verdict="' + key + '">' +
       '<div class="cl-wall" aria-hidden="true"><i class="cl-blob b1"></i><i class="cl-blob b2"></i><i class="cl-blob b3"></i></div>' +
       '<header class="cl-top">' +
@@ -174,7 +187,11 @@
       (hold ? holdHtml() : '') +
       '<section class="cl-panel" aria-live="polite">' +
         '<div class="cl-grid">' +
-          '<div class="cl-checking"><span class="cl-spin" aria-hidden="true"></span><span>Sprawdzam połączenie…</span></div>' +
+          '<div class="cl-checking" role="status">' +
+            '<div class="cl-chk-row"><span class="cl-spin" aria-hidden="true"></span><span class="cl-chk-t">Sprawdzam, czy ta rozmowa jest prawdziwa</span></div>' +
+            '<p class="cl-chk-s">Porównuję numer z rejestrem urzędów i zgłoszonymi rozmowami.</p>' +
+            '<ul class="cl-steps" aria-hidden="true"><li>' + ic('check', 16) + 'Numer</li><li>' + ic('check', 16) + 'Rejestr UKE</li><li>' + ic('check', 16) + 'Zgłoszona rozmowa</li></ul>' +
+          '</div>' +
           verdictHtml(key) +
         '</div>' +
       '</section>' +
@@ -260,6 +277,10 @@
     var speak = root.querySelector('.cl-speak');
 
     T.t(function () { panel.classList.add('on'); }, PANEL_MS);
+    // Kroki sprawdzania zapalają się po kolei, żeby faza sprawdzania nigdy nie wyglądała pusto.
+    root.querySelectorAll('.cl-steps li').forEach(function (li, i) {
+      T.t(function () { li.classList.add('on'); }, 300 + i * 450);
+    });
     T.t(function () {
       panel.classList.add('is-revealed');
       if (speak) speak.disabled = false;
@@ -279,7 +300,7 @@
     root.addEventListener('click', onClick);
     T.on(function () { root.removeEventListener('click', onClick); });
 
-    if (key !== 'green') {
+    if (key === 'yellow' || key === 'unknown') {
       bindHold(root, T, function () { ctx.onLockdown(); });
     }
     return function () { T.done(); };
@@ -288,11 +309,12 @@
   /* ---------- „Dlaczego?” ---------- */
   function whyHtml() {
     return '<section class="cl-why">' +
-      '<header class="cl-bar">' +
-        '<button type="button" class="cl-back" data-back aria-label="Wróć">' + ic('back', 22) + '</button>' +
-        '<h1>Dlaczego tak?</h1>' +
+      '<header class="hdr-bar hdr--dark">' +
+        '<button type="button" class="hdr-back" data-back aria-label="Wróć">' + ic('back', 24) + '</button>' +
+        '<p class="hdr-bar-title">Dlaczego tak?</p>' +
       '</header>' +
-      '<p class="cl-why-lead">Oszust może sprawić, że na telefonie pojawi się numer urzędu, dlatego sam numer nie wystarcza do potwierdzenia.</p>' +
+      '<h1 class="cl-why-lead">Dlaczego sam numer nie wystarcza</h1>' +
+      '<p class="cl-why-sub">Oszust może sprawić, że na telefonie pojawi się numer urzędu.</p>' +
       '<article class="cl-card">' +
         '<h2>Baza DNO w UKE</h2>' +
         '<p>Urzędy nie dzwonią z numerów oznaczonych w bazie DNO jako tylko przychodzące. Połączenie z takiego numeru, które podaje się za urząd, to podszywanie się, a operatorzy mają obowiązek je blokować.</p>' +
@@ -322,9 +344,9 @@
       '<div class="cl-lk-wall" aria-hidden="true"></div>' +
       '<div class="cl-lk-in">' +
         '<div class="cl-lk-ico" aria-hidden="true">' + ic('lock', 44) + '</div>' +
-        '<h1 class="cl-lk-title">Zablokowano przelewy i zmiany danych na 24 h</h1>' +
+        '<h1 class="cl-lk-title">Blokada awaryjna włączona na 24 godziny</h1>' +
         '<div class="cl-lk-count">' +
-          '<span class="cl-lk-lbl">Blokada zdejmie się za</span>' +
+          '<span class="cl-lk-lbl">Blokada wygaśnie za</span>' +
           '<span class="cl-lk-time" data-count role="timer" aria-live="off">--:--:--</span>' +
           '<span class="cl-lk-until" data-until></span>' +
         '</div>' +
@@ -348,7 +370,7 @@
     var end = startLockdown(false);
     var timeEl = root.querySelector('[data-count]');
     var untilEl = root.querySelector('[data-until]');
-    if (untilEl) untilEl.textContent = 'Do ' + MO.ui.fmtTime(end, false) + ', ' + MO.ui.fmtDate(end);
+    if (untilEl) untilEl.textContent = 'Do ' + MO.ui.fmtDate(end) + ', godz. ' + MO.ui.fmtTime(end, false);
     var tick = function () {
       var left = Math.max(0, end.getTime() - Date.now());
       if (timeEl) timeEl.textContent = fmtHMS(left);
@@ -380,7 +402,7 @@
         '<img class="cl-n-ico" src="assets/icon-mobywatel.svg" width="40" height="40" alt="">' +
         '<div class="cl-n-main">' +
           '<div class="cl-n-top"><span>mObywatel</span><time>teraz</time></div>' +
-          '<p class="cl-n-title">Babcia Halina włączyła blokadę.</p>' +
+          '<p class="cl-n-title">Włączono blokadę: Halina.</p>' +
           '<p class="cl-n-body">Zadzwoń do niej.</p>' +
         '</div>' +
       '</div>' +
@@ -388,7 +410,7 @@
       '<div class="cl-kb-foot">' +
         '<button type="button" class="cl-btn cl-btn-green" data-kcall>Zadzwoń do babci</button>' +
         '<div class="cl-kb-row" aria-hidden="true"><span class="cl-kb-round">' + ic('flash', 22) + '</span><span class="cl-kb-round">' + ic('camera', 22) + '</span></div>' +
-        '<button type="button" class="cl-btn-link" data-exit>Zamknij ten telefon</button>' +
+        '<button type="button" class="cl-btn-link" data-exit>Wróć do telefonu Haliny</button>' +
       '</div>' +
     '</section>';
   }
@@ -430,7 +452,7 @@
   function dualHtml() {
     return '<div class="cl-dual">' +
       '<div class="cl-dual-top">' +
-        '<div class="cl-dual-ttl"><b>Widok dwóch telefonów</b><span>Ten sam numer ZUS, dwa różne werdykty</span></div>' +
+        '<div class="cl-dual-ttl"><b>Ten sam numer, dwa różne werdykty</b><span>Ten sam numer ZUS. Sprawdzamy rozmowę, nie tylko numer.</span></div>' +
         '<button type="button" class="cl-dual-exit" data-dual-exit>' + ic('close', 18) + '<span>Zamknij widok</span></button>' +
       '</div>' +
       '<div class="cl-dual-tabs" role="tablist" aria-label="Wybór telefonu">' +
@@ -443,7 +465,7 @@
           frameHtml('L') +
         '</figure>' +
         '<figure class="cl-dp">' +
-          '<figcaption class="cl-cap cl-cap-warn" data-cap-r><i aria-hidden="true"></i><span>Ktoś podszywa się pod ten numer</span></figcaption>' +
+          '<figcaption class="cl-cap cl-cap-warn" data-cap-r><i aria-hidden="true"></i><span>Prawdziwy numer, ale nikt nie zgłosił tej rozmowy</span></figcaption>' +
           frameHtml('R') +
         '</figure>' +
       '</div>' +
@@ -482,7 +504,7 @@
       cap.className = 'cl-cap cl-cap-ok';
       cap.innerHTML = '<i aria-hidden="true"></i><span>Telefon Kuby: powiadomienie wysłane</span>';
     }
-    note('Kuba dostał powiadomienie: „Babcia Halina włączyła blokadę”.');
+    note('Kuba dostał powiadomienie: „Włączono blokadę: Halina”.');
   }
 
   function onDualClick(ev) {
