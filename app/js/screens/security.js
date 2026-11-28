@@ -1,5 +1,6 @@
-/* Agent D — E4 Zabezpieczenia, E6 Historia okazań, ekran Architektura, „W przyszłości”
-   oraz pływający przycisk „Architektura” w trybie „Pokaż, jak to działa”. */
+/* Zabezpieczenia (E4), Historia okazań (E6), Architektura, W przyszłości
+   oraz pływający przycisk „Architektura” w trybie „Pokaż, jak to działa”.
+   Nagłówki: .hdr (BASE 11.1). Przyciski: .btn (BASE 11.3). Karty: .card. Pigułki: .pill. */
 (function () {
   'use strict';
   window.MO = window.MO || {};
@@ -7,13 +8,22 @@
   var esc = function (s) { return MO.ui.esc(s); };
   var icon = function (n, s) { return MO.ui.icon(n, s); };
 
-  // Jednorazowe flagi animacji (zerowane przy renderze).
+  // Jednorazowa flaga animacji po wyłączeniu podglądu (zerowana przy renderze).
   var justLost = false;
 
   /* ---------- Wspólne ---------- */
 
   function backBtn() {
-    return '<button type="button" class="sc-back" data-back aria-label="Wróć">' + icon('back', 22) + '</button>';
+    return '<button type="button" class="hdr-back" data-back aria-label="Wstecz">' + icon('back', 24) + '</button>';
+  }
+
+  // Nagłówek ekranu wewnętrznego (BASE .hdr).
+  function header(eyebrow, title, lead) {
+    return '<header class="hdr">' + backBtn() +
+      (eyebrow ? '<p class="hdr-eyebrow">' + esc(eyebrow) + '</p>' : '') +
+      '<h1 class="hdr-title" tabindex="-1">' + esc(title) + '</h1>' +
+      (lead ? '<p class="hdr-lead">' + esc(lead) + '</p>' : '') +
+    '</header>';
   }
 
   function wrap(inner, cls) {
@@ -36,7 +46,6 @@
   // Montaż ekranu: zdarzenia DOM i subskrypcje są zbierane i zdejmowane przy wyjściu z ekranu.
   function mountWith(root, setup) {
     var listeners = [];
-    var extra = null;
     var on = function (el, ev, fn) {
       if (!el) return;
       el.addEventListener(ev, fn);
@@ -46,7 +55,7 @@
       var off = MO.state.on(evt, fn);
       listeners.push([null, off]);
     };
-    extra = setup(on, sub);
+    var extra = setup(on, sub);
     return function () {
       listeners.forEach(function (l) {
         if (l[0]) l[0].removeEventListener(l[1], l[2]);
@@ -65,6 +74,13 @@
 
   function pvKey(s) {
     return (s.previewEnabled === false ? 'off' : 'on') + '|' + (s.previewExpired ? 'exp' : 'ok');
+  }
+
+  function plural(n) {
+    if (n === 1) return 'sprawdzenie';
+    var last = n % 10, last2 = n % 100;
+    if (last >= 2 && last <= 4 && (last2 < 12 || last2 > 14)) return 'sprawdzenia';
+    return 'sprawdzeń';
   }
 
   /* ---------- Akcje wspólne (ekran + panel reżysera) ---------- */
@@ -90,16 +106,16 @@
 
   function openLostSheet(onDone) {
     var html =
-      '<p class="sc-sheet-p">Dokumenty przestaną być widoczne na ekranie blokady. Nic nie zostaje usunięte.</p>' +
+      '<p class="sc-sheet-p">Nikt nie zobaczy dokumentów, dopóki nie odblokujesz telefonu. Nic nie zostaje usunięte.</p>' +
       '<ul class="sc-sheet-list">' +
         '<li>' + icon('check', 18) + '<span>Ekran blokady pokaże tylko informację, że dokumenty są ukryte.</span></li>' +
         '<li>' + icon('check', 18) + '<span>Po odblokowaniu telefonu podgląd przywrócisz jednym przyciskiem.</span></li>' +
       '</ul>' +
       '<div class="sc-sheet-actions">' +
-        '<button type="button" class="sc-btn sc-btn-red sc-btn-block" data-confirm>Wyłącz podgląd</button>' +
-        '<button type="button" class="sc-btn sc-btn-ghost sc-btn-block" data-cancel>Anuluj</button>' +
+        '<button type="button" class="btn btn-primary btn-block" data-confirm>Wyłącz podgląd</button>' +
+        '<button type="button" class="btn btn-secondary btn-block" data-cancel>Anuluj</button>' +
       '</div>';
-    var sh = MO.ui.sheet(html, { title: 'Wyłączyć podgląd?' });
+    var sh = MO.ui.sheet(html, { title: 'Wyłączyć podgląd na ekranie blokady?' });
     var c = sh.body.querySelector('[data-confirm]');
     var x = sh.body.querySelector('[data-cancel]');
     if (c) c.addEventListener('click', function () { sh.close(); if (onDone) onDone(); });
@@ -125,82 +141,77 @@
           '<div class="sc-alert-body">' +
             '<h2 class="sc-alert-title">' + (off ? 'Podgląd jest wyłączony' : 'Podgląd wygasł') + '</h2>' +
             '<p class="sc-p">' + esc(off
-              ? 'Ekran blokady pokazuje teraz tylko informację, że dokumenty są ukryte.'
+              ? 'Wyłączony zdalnie albo ręcznie. Ekran blokady pokazuje tylko informację, że dokumenty są ukryte.'
               : 'Telefon przez 24 godziny nie był odblokowany, więc dokumenty zniknęły z ekranu blokady.') + '</p>' +
-            '<button type="button" class="sc-btn sc-btn-primary sc-btn-block" data-restore>' + icon('unlock', 20) + 'Przywróć podgląd</button>' +
+            '<button type="button" class="btn btn-primary btn-block" data-restore>' + icon('unlock', 20) + 'Przywróć podgląd</button>' +
             '<p class="sc-hint">Żeby przywrócić podgląd, odblokuj telefon.</p>' +
           '</div>' +
         '</section>';
     }
 
-    var lostAction = off
-      ? '<p class="sc-hint sc-hint-off">' + icon('check', 16) + 'Podgląd jest już wyłączony.</p>'
-      : '<button type="button" class="sc-btn sc-btn-red sc-btn-block" data-lost>' + icon('phoneOff', 20) + 'Zgubiony telefon: wyłącz podgląd</button>' +
-        '<p class="sc-hint">Możesz to zrobić też z mObywatela na innym telefonie albo na gov.pl.</p>';
-
-    var html =
-      '<header class="sc-top">' + backBtn() + '</header>' +
-      '<div class="sc-hero">' +
-        '<span class="sc-eyebrow">Ustawienia bezpieczeństwa</span>' +
-        '<h1 class="sc-h1">Zabezpieczenia</h1>' +
-        '<p class="sc-lead">Podgląd na ekranie blokady da się wyłączyć jednym ruchem, także z innego telefonu.</p>' +
-      '</div>' +
-      alert +
-      '<div class="sc-stack">' +
-
-        // 1. Auto-wygaśnięcie (zawsze włączone)
-        '<section class="sc-card">' +
+    // Akcja nadrzędna: karta „zgubiony telefon” jest pierwsza i wyróżniona.
+    var lostCard = off
+      ? '<section class="sc-card sc-lost sc-lost-done" aria-labelledby="scLostT">' +
           '<div class="sc-row">' +
-            '<span class="sc-ico sc-ico-blue">' + icon('clock', 22) + '</span>' +
+            '<span class="sc-ico sc-ico-ok">' + icon('check', 22) + '</span>' +
             '<div class="sc-row-body">' +
-              '<h2 class="sc-h">Podgląd znika po 24 h bez odblokowania</h2>' +
-              '<p class="sc-p">Jeśli telefon przez dobę nikt nie odblokuje, dokumenty same znikają z ekranu blokady.</p>' +
+              '<h2 class="sc-h" id="scLostT">Podgląd jest wyłączony</h2>' +
+              '<p class="sc-p">Ekran blokady nie pokazuje dokumentów. Wróć do podglądu, gdy odblokujesz telefon.</p>' +
             '</div>' +
           '</div>' +
-          '<div class="sc-fixed">' +
-            '<span class="sc-switch on" role="switch" aria-checked="true" aria-disabled="true" aria-label="Podgląd znika po 24 godzinach, zawsze włączone"><i></i></span>' +
-            '<span class="sc-fixed-txt">' + icon('lock', 18) + 'Zawsze włączone</span>' +
-          '</div>' +
-        '</section>' +
-
-        // 2. Zgubiony telefon
-        '<section class="sc-card sc-card-danger">' +
+        '</section>'
+      : '<section class="sc-card sc-lost" aria-labelledby="scLostT">' +
           '<div class="sc-row">' +
-            '<span class="sc-ico sc-ico-red">' + icon('phoneOff', 22) + '</span>' +
+            '<span class="sc-ico sc-ico-red">' + icon('phoneOff', 24) + '</span>' +
             '<div class="sc-row-body">' +
-              '<h2 class="sc-h">Zgubiony lub skradziony telefon</h2>' +
+              '<h2 class="sc-h" id="scLostT">Zgubiony lub skradziony telefon</h2>' +
               '<p class="sc-p">Wyłącza podgląd na ekranie blokady. Nikt nie zobaczy dokumentów, dopóki nie odblokujesz telefonu.</p>' +
             '</div>' +
           '</div>' +
-          lostAction +
-        '</section>' +
+          '<button type="button" class="btn btn-primary btn-block sc-lost-btn" data-lost>' + icon('phoneOff', 20) + 'Wyłącz podgląd teraz</button>' +
+          '<p class="sc-hint">Możesz to zrobić też w mObywatelu na innym telefonie albo na gov.pl.</p>' +
+        '</section>';
 
-        // 3. Tylko przy telefonie (przyszłość)
-        '<section class="sc-card sc-card-future">' +
+    // Wiersz informacyjny (nie przełącznik): automatyczne wygaszanie jest stałe.
+    var autoRow =
+      '<section class="sc-card sc-auto" aria-label="Automatyczne wygaszanie podglądu">' +
+        '<div class="sc-row">' +
+          '<span class="sc-ico sc-ico-blue">' + icon('lock', 22) + '</span>' +
+          '<div class="sc-row-body">' +
+            '<h2 class="sc-h">Automatyczne wygaszanie po 24 h: zawsze włączone</h2>' +
+            '<p class="sc-p">Jeśli telefon przez dobę nikt nie odblokuje, dokumenty same znikają z ekranu blokady.</p>' +
+          '</div>' +
+        '</div>' +
+      '</section>';
+
+    var html =
+      header('Ustawienia bezpieczeństwa', 'Zabezpieczenia',
+        'Podgląd na ekranie blokady da się wyłączyć jednym ruchem, także z innego telefonu.') +
+      '<div class="sc-stack">' +
+        alert +
+        lostCard +
+        autoRow +
+
+        // Przyszłość
+        '<section class="sc-card sc-card-future" aria-label="W przyszłości">' +
           '<div class="sc-row">' +
             '<span class="sc-ico sc-ico-grey">' + icon('watch', 22) + '</span>' +
             '<div class="sc-row-body">' +
-              '<div class="sc-h-line">' +
-                '<h2 class="sc-h">Tylko gdy telefon jest przy Tobie</h2>' +
-                '<span class="sc-soon">W przyszłości</span>' +
-              '</div>' +
+              '<span class="pill pill--warn sc-soon">W przyszłości</span>' +
+              '<h2 class="sc-h">Tylko gdy telefon jest przy Tobie</h2>' +
               '<p class="sc-p">Podgląd działałby tylko przy zegarku na nadgarstku albo w znanej sieci Wi-Fi.</p>' +
             '</div>' +
-          '</div>' +
-          '<div class="sc-fixed">' +
-            '<span class="sc-switch" role="switch" aria-checked="false" aria-disabled="true" aria-label="Tylko gdy telefon jest przy Tobie, w przyszłości"><i></i></span>' +
-            '<span class="sc-fixed-txt sc-muted">Jeszcze niedostępne</span>' +
           '</div>' +
         '</section>' +
 
         // Nawigacja
         '<nav class="sc-links" aria-label="Więcej o zabezpieczeniach">' +
-          '<button type="button" class="sc-link-row" data-go="history">' +
+          '<button type="button" class="sc-link-row card-press" data-go="history">' +
             '<span class="sc-ico sc-ico-soft">' + icon('history', 20) + '</span>' +
             '<span class="sc-link-txt"><b>Historia okazań</b><small>Kto i kiedy sprawdzał Twój dokument</small></span>' +
             '<span class="sc-chev">' + icon('chev', 18) + '</span>' +
           '</button>' +
-          '<button type="button" class="sc-link-row" data-go="future">' +
+          '<button type="button" class="sc-link-row card-press" data-go="future">' +
             '<span class="sc-ico sc-ico-soft">' + icon('sparkle', 20) + '</span>' +
             '<span class="sc-link-txt"><b>Co będzie dalej</b><small>Plany na kolejne wersje</small></span>' +
             '<span class="sc-chev">' + icon('chev', 18) + '</span>' +
@@ -235,7 +246,7 @@
     var body = '';
     if (!list.length) {
       body = '<div class="sc-empty">' + icon('history', 36) +
-        '<p>Jeszcze nikt nie sprawdzał Twojego dokumentu.</p></div>';
+        '<p>Jeszcze nikt nie sprawdzał Twojego dokumentu. Każde sprawdzenie pojawi się tutaj.</p></div>';
     } else {
       var lastDay = null;
       var items = '';
@@ -253,12 +264,12 @@
           '<li class="sc-tl-item ' + m.cls + '" style="--d:' + (i * 70) + 'ms">' +
             '<time class="sc-tl-time" datetime="' + esc(e.ts) + '">' + esc(time) + '</time>' +
             '<span class="sc-tl-rail" aria-hidden="true"><i></i></span>' +
-            '<article class="sc-tl-card">' +
+            '<article class="card sc-tl-card">' +
               '<h3 class="sc-tl-who">' + esc(e.who) + '</h3>' +
               '<p class="sc-tl-saw">Zobaczył tylko: <b>status</b></p>' +
               '<div class="sc-chips">' +
-                '<span class="sc-chip sc-chip-method">' + icon(m.ico, 14) + esc(m.label) + '</span>' +
-                (d ? '<span class="sc-chip">' + esc(d.short || d.name) + '</span>' : '') +
+                '<span class="pill sc-chip-method">' + icon(m.ico, 14) + esc(m.label) + '</span>' +
+                (d ? '<span class="pill pill--neutral">' + esc(d.short || d.name) + '</span>' : '') +
               '</div>' +
             '</article>' +
           '</li>';
@@ -267,24 +278,29 @@
     }
 
     var n = list.length;
-    var summary = '<div class="sc-summary">' +
-      '<span class="sc-summary-num">' + n + '</span>' +
-      '<span class="sc-summary-txt">' + (n === 1 ? 'sprawdzenie' : (n >= 2 && n <= 4) ? 'sprawdzenia' : 'sprawdzeń') +
-        ' · zawsze tylko status, bez PESEL-u i adresu</span>' +
-      '</div>';
+    var summary = '<section class="card sc-summary" aria-label="Podsumowanie">' +
+      '<div class="sc-summary-row">' +
+        '<span class="sc-summary-num">' + n + '</span>' +
+        '<p class="sc-summary-txt"><b>' + plural(n) + '</b> zapisanych w historii</p>' +
+      '</div>' +
+      '<p class="sc-summary-foot">Za każdym razem tylko status, nigdy PESEL ani adres.</p>' +
+    '</section>';
+
+    var legend = list.length
+      ? '<div class="sc-legend" aria-hidden="true">' +
+          '<span class="sc-legend-i sc-m-qr"><i></i>Kod QR</span>' +
+          '<span class="sc-legend-i sc-m-pod"><i></i>Podgląd na ekranie blokady</span>' +
+        '</div>'
+      : '';
 
     var html =
-      '<header class="sc-top">' + backBtn() + '</header>' +
-      '<div class="sc-hero">' +
-        '<span class="sc-eyebrow">Historia okazań</span>' +
-        '<h1 class="sc-h1">Kto sprawdzał Twój dokument</h1>' +
-        '<p class="sc-lead">Każde sprawdzenie zapisuje się tutaj automatycznie.</p>' +
-      '</div>' +
+      header('Historia okazań', 'Kto sprawdzał Twój dokument', 'Każde sprawdzenie zapisuje się tutaj automatycznie.') +
       summary +
-      '<div class="sc-timeline">' + body + '</div>' +
-      '<div class="sc-foot">' +
-        '<button type="button" class="sc-btn sc-btn-ghost sc-btn-block" data-unknown>' + icon('alert', 20) + 'Nie rozpoznaję tego</button>' +
-      '</div>';
+      '<div class="sc-unknown">' +
+        '<button type="button" class="btn btn-link" data-unknown>Rozpoznajesz to sprawdzenie? Zgłoś nieznane</button>' +
+      '</div>' +
+      legend +
+      '<div class="sc-timeline">' + body + '</div>';
 
     return wrap(html, 'sc-history');
   }
@@ -293,10 +309,10 @@
     var html =
       '<p class="sc-sheet-p">Jeśli nie wiesz, kto sprawdzał Twój dokument, zgłoś to. Zgłoszenie trafi do „Bezpiecznie w sieci”, a zespół pomoże sprawdzić sprawę.</p>' +
       '<div class="sc-sheet-actions">' +
-        '<button type="button" class="sc-btn sc-btn-primary sc-btn-block" data-report>' + icon('shield', 20) + 'Zgłoś przez „Bezpiecznie w sieci”</button>' +
-        '<button type="button" class="sc-btn sc-btn-ghost sc-btn-block" data-cancel>Anuluj</button>' +
+        '<button type="button" class="btn btn-primary btn-block" data-report>' + icon('shield', 20) + 'Zgłoś przez „Bezpiecznie w sieci”</button>' +
+        '<button type="button" class="btn btn-secondary btn-block" data-cancel>Anuluj</button>' +
       '</div>';
-    var sh = MO.ui.sheet(html, { title: 'Nie rozpoznaję tego' });
+    var sh = MO.ui.sheet(html, { title: 'Zgłosić nieznane sprawdzenie?' });
     var r = sh.body.querySelector('[data-report]');
     var c = sh.body.querySelector('[data-cancel]');
     if (r) r.addEventListener('click', function () { sh.close(); if (onReport) onReport(); });
@@ -305,18 +321,18 @@
 
   /* ---------- Architektura: jeden schemat ---------- */
 
-  // Wypełniony grot strzałki (trójkąt) o czubku w (x, H).
+  // Grot strzałki (trójkąt) o czubku w (x, H).
   function tri(x, H) {
     return '<path class="sc-head" d="M' + (x - 6) + ' ' + (H - 11) + ' L' + x + ' ' + H + ' L' + (x + 6) + ' ' + (H - 11) + ' Z"/>';
   }
 
-  // Łącznik pionowy z animowanymi kropkami (SMIL, bez JS) i etykietą.
+  // Łącznik pionowy z animowanymi kropkami (SMIL) i etykietą.
   function vlink(label, h, tone) {
     var H = h || 46;
     var t = tone || 'main';
     var p = 'M175 0 V' + (H - 11);
-    return '<div class="sc-link sc-tone-' + t + '">' +
-      '<svg viewBox="0 0 350 ' + H + '" aria-hidden="true" focusable="false">' +
+    return '<div class="sc-link sc-tone-' + t + '" aria-hidden="true">' +
+      '<svg viewBox="0 0 350 ' + H + '" focusable="false">' +
         '<path class="sc-track" d="' + p + '"/>' +
         '<path class="sc-flow" d="' + p + '"/>' +
         tri(175, H) +
@@ -331,12 +347,11 @@
   function splitLink(H) {
     var pl = 'M175 0 V20 H84.5 V' + (H - 11);
     var pr = 'M175 20 H265.5 V' + (H - 11);
-    return '<div class="sc-link sc-link-split sc-tone-main">' +
-      '<svg viewBox="0 0 350 ' + H + '" aria-hidden="true" focusable="false">' +
+    return '<div class="sc-link sc-link-split sc-tone-main" aria-hidden="true">' +
+      '<svg viewBox="0 0 350 ' + H + '" focusable="false">' +
         '<path class="sc-track" d="' + pl + '"/><path class="sc-track" d="' + pr + '"/>' +
         '<path class="sc-flow" d="' + pl + '"/><path class="sc-flow" d="' + pr + '"/>' +
-        tri(84.5, H) +
-        tri(265.5, H) +
+        tri(84.5, H) + tri(265.5, H) +
         '<circle class="sc-dot" r="3.6"><animateMotion dur="1.9s" repeatCount="indefinite" path="' + pl + '"/></circle>' +
         '<circle class="sc-dot" r="3.6"><animateMotion dur="1.9s" begin="-0.95s" repeatCount="indefinite" path="' + pl + '"/></circle>' +
         '<circle class="sc-dot" r="3.6"><animateMotion dur="1.9s" begin="-0.4s" repeatCount="indefinite" path="' + pr + '"/></circle>' +
@@ -348,8 +363,8 @@
   function mergeLink(H) {
     var pl = 'M84.5 0 V20 H175 V' + (H - 11);
     var pr = 'M265.5 0 V20 H175 V' + (H - 11);
-    return '<div class="sc-link sc-link-split sc-tone-main">' +
-      '<svg viewBox="0 0 350 ' + H + '" aria-hidden="true" focusable="false">' +
+    return '<div class="sc-link sc-link-split sc-tone-main" aria-hidden="true">' +
+      '<svg viewBox="0 0 350 ' + H + '" focusable="false">' +
         '<path class="sc-track" d="' + pl + '"/><path class="sc-track" d="' + pr + '"/>' +
         '<path class="sc-flow" d="' + pl + '"/><path class="sc-flow" d="' + pr + '"/>' +
         tri(175, H) +
@@ -373,9 +388,10 @@
     '</article>';
   }
 
+  // Dekoracja (nie sterowanie): pointer-events none, ukryta przed czytnikiem; podpis mówi, że to przykład.
   function levelStrip(active) {
-    var names = ['Ukryty', 'Status', 'Imię', 'Dane'];
-    return '<div class="sc-levels" role="img" aria-label="Poziomy podglądu: Ukryty, Status, Imię, Dane. Wybrany: ' + esc(names[active]) + '">' +
+    var names = ['Ukryty', 'Sam status', 'Status i imię', 'Status i dane'];
+    return '<div class="sc-levels" aria-hidden="true">' +
       names.map(function (n, i) {
         return '<span class="sc-lvl' + (i === active ? ' on' : '') + '">' + esc(n) + '</span>';
       }).join('') +
@@ -401,12 +417,12 @@
         text: 'Urząd wystawia dokument i podpisuje go swoim kluczem.',
         tech: ['sdjwt']
       }) +
-      vlink('podpisane atrybuty · SD-JWT', 52, 'main') +
+      vlink('podpisane atrybuty · SD-JWT', 56, 'main') +
       archNode({
         kind: 'phone', icon: 'phone', step: 'Krok 2 · Twój telefon',
         title: 'Klucz zostaje w telefonie',
         text: 'Podpis sprawdza się w telefonie, a Ty wybierasz, co widać bez odblokowania.',
-        extra: '<p class="sc-node-cap">Twój wybór dla legitymacji</p>' + levelStrip(1),
+        extra: '<p class="sc-node-cap">Przykładowy wybór dla legitymacji</p>' + levelStrip(1),
         tech: ['enclave']
       }) +
       splitLink(60) +
@@ -442,17 +458,14 @@
       { icon: 'speaker', title: 'ElevenLabs', text: 'Odpowiada spokojnym, polskim głosem, także dla osób słabowidzących.', tech: ['eleven'] }
     ];
     var laneHtml = lane.map(function (n, i) {
-      return miniNode(n) + (i < lane.length - 1 ? vlink('', 30, 'teal') : '');
+      return miniNode(n) + (i < lane.length - 1 ? vlink('', 28, 'teal') : '');
     }).join('');
 
     var html =
-      '<header class="sc-top">' + backBtn() + '</header>' +
-      '<section class="sc-arch-hero">' +
-        '<span class="sc-eyebrow">Architektura rozwiązania</span>' +
-        '<h1 class="sc-h1">Od urzędu do kontrolera</h1>' +
-        '<p class="sc-lead">Dokument dostaje podpis urzędu. Kontroler dostaje tylko to, co potrzebne.</p>' +
-        '<span class="sc-badge-pl"><span class="sc-flag" aria-hidden="true"></span>Polskie modele, polska chmura</span>' +
-      '</section>' +
+      header('Architektura rozwiązania', 'Od urzędu do kontrolera', 'Dokument dostaje podpis urzędu. Kontroler dostaje tylko to, co potrzebne.') +
+      '<div class="sc-arch-badges">' +
+        '<span class="pill sc-badge-pl"><span class="sc-flag" aria-hidden="true"></span>Polskie modele, polska chmura</span>' +
+      '</div>' +
       '<section class="sc-diagram" aria-label="Schemat przepływu danych">' +
         main +
       '</section>' +
@@ -473,10 +486,10 @@
   /* ---------- W przyszłości ---------- */
 
   function futureCard(ico, title, text, tone) {
-    return '<article class="sc-future-card sc-tone-' + tone + '">' +
+    return '<article class="card sc-future-card sc-tone-' + tone + '">' +
       '<span class="sc-ico sc-ico-' + tone + '">' + icon(ico, 22) + '</span>' +
       '<div class="sc-row-body">' +
-        '<span class="sc-soon">W przyszłości</span>' +
+        '<span class="pill pill--warn sc-soon">W przyszłości</span>' +
         '<h2 class="sc-h">' + esc(title) + '</h2>' +
         '<p class="sc-p">' + esc(text) + '</p>' +
       '</div>' +
@@ -485,12 +498,7 @@
 
   function renderFuture() {
     var html =
-      '<header class="sc-top">' + backBtn() + '</header>' +
-      '<div class="sc-hero">' +
-        '<span class="sc-eyebrow">Plan na kolejne wersje</span>' +
-        '<h1 class="sc-h1">W przyszłości</h1>' +
-        '<p class="sc-lead">To nie działa jeszcze w prototypie. Pokazujemy, dokąd zmierzamy.</p>' +
-      '</div>' +
+      header('Plan na kolejne wersje', 'W przyszłości', 'To nie działa jeszcze w prototypie. Pokazujemy, dokąd zmierzamy.') +
       '<div class="sc-stack">' +
         futureCard('watch', 'Podgląd tylko przy zegarku',
           'Dokumenty pojawią się na ekranie blokady tylko wtedy, gdy zegarek jest na Twoim nadgarstku albo telefon jest w znanej sieci.', 'blue') +
@@ -498,6 +506,9 @@
           'Jeśli urząd czegoś potrzebuje, wysyła prośbę w mObywatelu. Sam decydujesz, czy ją przyjąć.', 'teal') +
         futureCard('phone', 'mObywatel przez zwykły telefon',
           'Dla seniorów bez smartfona: asystent głosowy przez zwykły telefon, który prowadzi krok po kroku.', 'red') +
+        '<div class="sc-cta">' +
+          '<button type="button" class="btn btn-secondary btn-block" data-go-lock>Zobacz, jak to działa dziś</button>' +
+        '</div>' +
       '</div>';
     return wrap(html, 'sc-future');
   }
@@ -532,7 +543,7 @@
         bindCommon(root, on);
         on(root.querySelector('[data-unknown]'), 'click', function () {
           openReportSheet(function () {
-            MO.ui.toast('Zgłoszenie przyjęte (symulacja). Zespół „Bezpiecznie w sieci” sprawdzi sprawę.', { kind: 'ok', ms: 3600 });
+            MO.ui.toast('Zgłoszenie przyjęte. Zespół „Bezpiecznie w sieci” je sprawdzi.', { kind: 'ok', ms: 3600 });
           });
         });
       });
@@ -553,7 +564,10 @@
     statusBar: 'dark',
     render: renderFuture,
     mount: function (root) {
-      return mountWith(root, function (on) { bindCommon(root, on); });
+      return mountWith(root, function (on) {
+        bindCommon(root, on);
+        on(root.querySelector('[data-go-lock]'), 'click', function () { goTo('lock'); });
+      });
     }
   });
 
@@ -567,7 +581,7 @@
     b.id = 'scArchFab';
     b.className = 'sc-arch-fab';
     b.setAttribute('aria-label', 'Otwórz ekran Architektura');
-    b.innerHTML = icon('hologram', 16) + '<span>Architektura</span>';
+    b.innerHTML = icon('hologram', 18) + '<span>Architektura</span>';
     b.addEventListener('click', function () {
       if (MO.router.has('architecture')) MO.router.go('architecture', {}, { transition: 'up' });
     });
