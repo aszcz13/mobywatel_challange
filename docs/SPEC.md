@@ -381,3 +381,13 @@ Każdy agent prefiksuje swoje klasy CSS (`.lk-` A, `.pr-` B, `.st-` C, `.sc-` D,
 3. Brak PESEL/numeru/adresu w swoich ekranach podglądu (grep).
 4. Nie edytujesz plików innych agentów. Jeśli kontrakt czegoś nie ma — dopisz to lokalnie w swoim pliku, a w raporcie zgłoś.
 5. Raport końcowy: co zrobione, ścieżki zrzutów, znane braki.
+
+## 6. Ustalenia po zbudowaniu szkieletu (OBOWIĄZUJĄ)
+1. `params.doc` to **ID dokumentu (string)**, np. `'emeryt'`. Obiekt: `MO.state.doc(id)`. `?ekran=present&doc=emeryt` działa.
+2. `MO.ui.h`, `icon`, `legalCard`, `techTag` zwracają „surowe” stringi (nie są escapowane przy zagnieżdżaniu w `h`). `MO.ui.raw(x)` robi to samo.
+3. `MO.ui.sheet(html|node|null, {title, onClose})` → `{el, body, close}`.
+4. Na mobile (≤520 px) zostaje 50 px status bara z zegarem `#sbClock` (bez wyspy/homebara). Ekrany rezerwują ~50 px u góry (padding-top ≥ 54 px).
+5. `MO.director.section/button/toggle/select` można wołać przy ładowaniu pliku. Jest `MO.director.open()/close()/refresh()`.
+6. Dodatki: `MO.state.switchPersona(id)`, `MO.state.addHistory(entry)`, `MO.state.params()`, `MO.router.has(name)`, `MO.ui.esc`, `MO.ui.EASE`.
+7. `reset` → router idzie do `lock` (replace). Zmiana persony → `switchPersona` + `go('lock')`.
+8. `#dual` to pusty kontener (ukryty, gdy pusty) — wypełnia go agent F.
