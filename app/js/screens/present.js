@@ -121,7 +121,10 @@
         '<div class="pr-sub">imię i inicjał nazwiska</div>';
     }
     return '<div class="pr-who pr-who--none">' + MO.ui.icon('lock', 18) + '<span>Bez danych osobowych</span></div>' +
-      '<div class="pr-sub">Tylko status i uprawnienie</div>';
+      '<div class="pr-sub">Tylko status i uprawnienie</div>' +
+      '<div class="pr-never" aria-label="Nie widzi: PESEL, adres, numer dokumentu">' +
+        '<s>PESEL</s><s>adres</s><s>numer dokumentu</s><span class="pr-never-ok">' + MO.ui.icon('check', 14) + 'status</span>' +
+      '</div>';
   }
 
   function cardHtml(doc) {
@@ -147,7 +150,7 @@
           '<div class="pr-hero">' +
             '<div class="pr-kicker">Status dokumentu</div>' +
             '<div class="pr-status' + (ok ? '' : ' is-off') + '" aria-label="' + esc(word + (ok ? ' ✓' : '')) + '">' +
-              esc(word) + '<span class="pr-tick" aria-hidden="true">' + (ok ? '✓' : '✕') + '</span></div>' +
+              esc(word) + '<span class="pr-tick" aria-hidden="true">' + MO.ui.icon(ok ? 'check' : 'close', 22) + '</span></div>' +
             '<div class="pr-name">' + esc(doc.name) + '</div>' +
             '<div class="pr-claim">' + esc(doc.claim) + '</div>' +
             (attrs ? '<div class="pr-attrs">' + attrs + '</div>' : '') +
@@ -162,7 +165,7 @@
               '<div class="pr-clockbox"><div class="pr-clock" data-clock>--:--:--</div><div class="pr-date" data-date></div></div>' +
               '<div class="pr-live"><span class="pr-live-dot" aria-hidden="true"></span>NA ŻYWO</div>' +
             '</div>' +
-            '<p class="pr-caveat">' + MO.ui.icon('info', 15) + '<span>Zrzut ekranu ma zatrzymany czas — kontroler od razu to widzi.</span></p>' +
+            '<p class="pr-caveat">' + MO.ui.icon('info', 16) + '<span>Zrzut ekranu zatrzymuje ten czas. Kontroler od razu to zauważy.</span></p>' +
             '<button type="button" class="pr-cta" data-qr>' + MO.ui.icon('qr', 22) + '<span>Pokaż kod QR do weryfikacji</span></button>' +
             '<div class="pr-micro" aria-hidden="true">' + micro + '</div>' +
             MO.ui.techTag(['enclave', 'sdjwt']) +
@@ -369,11 +372,11 @@
         '<div class="pr-shade" aria-hidden="true"></div>' +
         '<div class="pr-content pr-qr-content">' +
           '<header class="pr-top">' +
-            '<div class="pr-eyebrow">' + MO.ui.icon('qr', 16) + '<span>Kod do weryfikacji</span></div>' +
-            '<button type="button" class="pr-close" data-close aria-label="Zamknij i wróć">' + MO.ui.icon('close', 20) + '</button>' +
+            '<div class="pr-eyebrow">' + MO.ui.icon('qr', 16) + '<span>' + esc(doc.short) + '</span></div>' +
+            '<button type="button" class="pr-close" data-close aria-label="Zamknij">' + MO.ui.icon('close', 20) + '</button>' +
           '</header>' +
           '<div class="pr-qr-head">' +
-            '<h1 class="pr-qr-title">Pokaż kontrolerowi</h1>' +
+            '<h1 class="pr-qr-title" tabindex="-1">Kod do weryfikacji</h1>' +
             '<p class="pr-qr-doc">' + esc(doc.name) + '</p>' +
           '</div>' +
           '<div class="pr-qr-tile" data-tile role="img" aria-label="Kod QR do weryfikacji dokumentu">' +
@@ -382,19 +385,13 @@
             '<div class="pr-qr-ok" data-ok aria-hidden="true">' + MO.ui.icon('check', 22) + '</div>' +
           '</div>' +
           '<div class="pr-qr-meta">' +
-            '<div class="pr-ring" aria-hidden="true">' +
-              '<svg viewBox="0 0 64 64"><circle class="pr-ring-trk" cx="32" cy="32" r="' + RING_R + '"/>' +
-              '<circle class="pr-ring-prg" data-ring cx="32" cy="32" r="' + RING_R + '"/></svg>' +
-              '<b data-secs>' + QR_TTL + '</b>' +
-            '</div>' +
             '<div class="pr-qr-ttlbox">' +
-              '<div class="pr-qr-ttl" data-ttl>Kod ważny jeszcze ' + QR_TTL + ' s</div>' +
-              '<div class="pr-qr-hint">Po upływie czasu kod odświeży się sam.</div>' +
+              '<div class="pr-bar" aria-hidden="true"><i data-ring></i></div>' +
+              '<div class="pr-qr-ttl" data-ttl>Kod ważny jeszcze ' + QR_TTL + ' s. Potem odświeży się sam.</div>' +
             '</div>' +
             '<button type="button" class="pr-qr-refresh" data-refresh aria-label="Odśwież kod">' + MO.ui.icon('refresh', 18) + '</button>' +
           '</div>' +
-          '<p class="pr-qr-last" data-last>Nikt jeszcze nie zeskanował tego kodu.</p>' +
-          '<p class="pr-qr-say">Kontroler skanuje kod swoją aplikacją mObywatel. Zobaczy tylko: status i uprawnienie.</p>' +
+          '<p class="pr-qr-last" data-last><b>Nikt jeszcze nie zeskanował kodu.</b> Kontroler zobaczy tylko status i uprawnienie.</p>' +
           MO.ui.techTag(['iso', 'sdjwt']) +
         '</div>' +
       '</div>' +
@@ -413,18 +410,15 @@
     var beam = card.querySelector('[data-beam]');
     var okBadge = card.querySelector('[data-ok]');
     var ring = card.querySelector('[data-ring]');
-    var secsEl = card.querySelector('[data-secs]');
     var ttlEl = card.querySelector('[data-ttl]');
     var lastEl = card.querySelector('[data-last]');
-    var C = 2 * Math.PI * RING_R;
     var left = QR_TTL;
     var regenerating = false;
 
-    ring.style.strokeDasharray = C.toFixed(2);
-
+    /* Pasek postępu: kurczy się wraz z czasem ważności kodu. */
     function setRing(animate) {
       if (!animate) ring.style.transition = 'none';
-      ring.style.strokeDashoffset = (C * (1 - left / QR_TTL)).toFixed(2);
+      ring.style.transform = 'scaleX(' + (left / QR_TTL).toFixed(4) + ')';
       if (!animate) {
         void ring.getBoundingClientRect();
         ring.style.transition = '';
@@ -432,8 +426,7 @@
     }
 
     function show() {
-      secsEl.textContent = String(left);
-      ttlEl.textContent = 'Kod ważny jeszcze ' + left + ' s';
+      ttlEl.textContent = 'Kod ważny jeszcze ' + left + ' s. Potem odświeży się sam.';
       setRing(true);
     }
 
@@ -506,7 +499,7 @@
         beam.classList.remove('on');
         tile.classList.add('is-scanned');
         okBadge.classList.add('on');
-        lastEl.textContent = 'Zeskanowano przed chwilą: ' + SCAN_WHO;
+        lastEl.innerHTML = '<b>Zeskanowano przed chwilą.</b> ' + esc(SCAN_WHO) + ' odczytała status i uprawnienie.';
         MO.ui.toast('Zeskanowano: ' + SCAN_WHO, { kind: 'ok', ms: 3200 });
         MO.state.addHistory({ who: SCAN_WHO, doc: doc.id, what: 'status', how: 'qr' });
       }, 900);
@@ -569,7 +562,7 @@
     S.nodes.push(box);
 
     /* 3. Zmniejszenie do miniatury — przechylona fotografia w prawym górnym rogu. */
-    var thumb = 'translate(92px,-150px) rotate(-7deg) scale(.3)';
+    var thumb = 'translate(133px,-235px) rotate(-6deg) scale(.215)'; // koniec: prawy górny róg, ~84 px szerokości
     if (calm) {
       box.style.transform = thumb;
       frame.style.opacity = '1';
@@ -591,12 +584,13 @@
     later(function () {
       var now = new Date();
       cmp.innerHTML =
-        '<div class="pr-cmp-kick">Test zgodności czasu</div>' +
+        '<div class="pr-cmp-kick">Porównanie czasu</div>' +
+        '<h2 class="pr-cmp-title">Zrzut ekranu zdradza się sam</h2>' +
         '<div class="pr-cmp-rows">' +
-          '<div class="pr-cmp-row is-red"><i aria-hidden="true"></i><div class="pr-cmp-t"><small>Zrzut ekranu</small><b>' + hms(snap) + '</b></div><span>zamrożony</span></div>' +
-          '<div class="pr-cmp-row is-green"><i aria-hidden="true"></i><div class="pr-cmp-t"><small>Na żywo</small><b>' + hms(now) + '</b></div><span>płynie</span></div>' +
+          '<div class="pr-cmp-row is-red"><div class="pr-cmp-t"><small>Zrzut ekranu</small><b>' + hms(snap) + '</b></div><span class="pr-cmp-st">Zamrożony</span></div>' +
+          '<div class="pr-cmp-row is-green"><div class="pr-cmp-t"><small>Na żywo</small><b>' + hms(now) + '</b></div><span class="pr-cmp-st">Płynie</span></div>' +
         '</div>' +
-        '<p class="pr-cmp-say"><span class="c-red">Zrzut: ' + hms(snap) + '</span> · <span class="c-green">Na żywo: ' + hms(now) + '</span> — czas się nie zgadza, to nie jest żywy dokument.</p>' +
+        '<p class="pr-cmp-say">Zrzut zatrzymał czas na ' + hms(snap) + '. Dokument na żywo pokazuje ' + hms(now) + '. Kontroler od razu widzi różnicę.</p>' +
         '<button type="button" class="pr-cmp-x" data-cmp-x>Zamknij porównanie</button>';
       var x = cmp.querySelector('[data-cmp-x]');
       if (x) x.addEventListener('click', clearShot);
