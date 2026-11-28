@@ -143,10 +143,12 @@
     }
   };
 
+  // Fact-check 2026-11-28: akty polskie zweryfikowane w API ELI Sejmu (api.sejm.gov.pl/eli),
+  // treść artykułów sprawdzona w tekście ujednoliconym; akty UE w Urzędzie Publikacji UE (Cellar).
   MO.data.LEGAL = {
     mobywatel: {
-      title: 'Ustawa o aplikacji mObywatel', cite: 'Dz.U. 2023 poz. 1234', art: 'art. 4–7',
-      why: 'Dokumenty w aplikacji mają moc dokumentów tożsamości; ustawa określa, kiedy wolno ich żądać.',
+      title: 'Ustawa o aplikacji mObywatel', cite: 'Dz.U. 2023 poz. 1234', art: 'art. 7 ust. 4–5',
+      why: 'Dokument mObywatel zastępuje dowód osobisty tam, gdzie przepis wymaga potwierdzenia tożsamości. Nie służy do przekraczania granicy.',
       url: 'https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU20230001234', verified: true
     },
     rodo: {
@@ -155,19 +157,19 @@
       url: 'https://eur-lex.europa.eu/eli/reg/2016/679/oj', verified: true
     },
     eudi: {
-      title: 'Europejski portfel tożsamości (eIDAS 2)', cite: 'Rozporządzenie (UE) 2024/1183', art: 'art. 5a',
-      why: 'Portfel musi umożliwiać selektywne ujawnianie atrybutów, np. „pełnoletni” bez daty urodzenia.',
+      title: 'Europejski portfel tożsamości (eIDAS 2)', cite: 'Rozporządzenie (UE) 2024/1183, zmieniające rozp. (UE) nr 910/2014', art: 'art. 5a ust. 4 lit. a',
+      why: 'Portfel musi umożliwiać selektywne ujawnianie danych, np. „pełnoletni” bez daty urodzenia.',
       url: 'https://eur-lex.europa.eu/eli/reg/2024/1183/oj', verified: true
     },
     naduzycia: {
-      title: 'Ustawa o zwalczaniu nadużyć w komunikacji elektronicznej', cite: 'Dz.U. 2023 poz. 1703', art: 'art. 20–21',
-      why: 'Operatorzy muszą blokować podszywanie się pod numery (CLI spoofing).',
-      url: 'https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU20230001703', verified: false
+      title: 'Ustawa o zwalczaniu nadużyć w komunikacji elektronicznej', cite: 'Dz.U. 2023 poz. 1703', art: 'art. 3 ust. 1 pkt 3 i art. 16',
+      why: 'Podszywanie się pod numer (CLI spoofing) jest zakazane, a operator musi takie połączenie zablokować lub ukryć numer.',
+      url: 'https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU20230001703', verified: true
     },
     ulgi: {
-      title: 'Ulgi ustawowe w komunikacji', cite: 'Ustawa z 20.06.1992 o uprawnieniach do ulgowych przejazdów', art: 'art. 3',
-      why: 'Uprawnienie do ulgi wynika ze statusu — kontroler nie potrzebuje Twojego PESEL-u.',
-      url: 'https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU19920540254', verified: false
+      title: 'Ustawa o uprawnieniach do bezpłatnych i ulgowych przejazdów', cite: 'Dz.U. 1992 nr 54 poz. 254', art: 'art. 3 i art. 4 ust. 4',
+      why: 'Ulga wynika ze statusu (emeryt, student), więc kontroler nie potrzebuje Twojego PESEL-u. W komunikacji miejskiej zasady ulg ustala uchwała rady gminy.',
+      url: 'https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU19920540254', verified: true
     }
   };
 
