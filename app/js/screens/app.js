@@ -1,29 +1,516 @@
-/* STUB — replaced by agent E */
+/* Agent E — wnętrze mObywatela po odblokowaniu: start (tryb prosty Haliny), lista dokumentów,
+   pełny dokument (po Face ID), porównanie „Dziś vs z podglądem”, arkusze „Więcej”/„Usługi”. */
 (function () {
   'use strict';
   window.MO = window.MO || {};
 
-  function stub(name, layer) {
-    MO.router.register(name, {
-      layer: layer || 'app',
-      statusBar: layer === 'os' ? 'light' : 'dark',
-      render: function () {
-        return '<div class="stub">' +
-          '<header class="stub-top"><button type="button" class="stub-back" data-back aria-label="Wstecz">' + MO.ui.icon('back', 22) + '</button></header>' +
-          '<div class="stub-body"><div class="stub-name">' + name + '</div><p>Ekran w przygotowaniu.</p></div>' +
-          '</div>';
-      },
-      mount: function (root) {
-        var b = root.querySelector('[data-back]');
-        var fn = function () { MO.router.back(); };
-        if (b) b.addEventListener('click', fn);
-        return function () { if (b) b.removeEventListener('click', fn); };
+  var esc = MO.ui.esc;
+  var icon = function (n, s) { return MO.ui.icon(n, s); };
+
+  // Wołanie per imię (wołacz) — w danych persony nie ma pola vocative.
+  var VOC = { halina: 'Halino', kacper: 'Kacprze' };
+  var MY_SCREENS = ['home', 'docs', 'doc-full', 'compare'];
+
+  // Porównanie: symulowane sekundy wyścigu na sekundę prawdziwego czasu.
+  var SPEED = 2.8;
+  var LEFT = [
+    { t: 'Odblokuj telefon (Face ID)', s: 2.5 },
+    { t: 'Otwórz aplikację mObywatel', s: 2.0 },
+    { t: 'Znajdź dokument w menu', s: 3.0 },
+    { t: 'Otwórz dokument', s: 3.5 },
+    { t: 'Pokaż kontrolerowi', s: 3.0 }
+  ];
+  var RIGHT = [
+    { t: 'Spójrz na ekran blokady i dotknij karty', s: 2.0 }
+  ];
+
+  function persona() { return MO.state.persona(); }
+
+  function resolveDoc(id) {
+    return MO.state.doc(id) || persona().docs[0];
+  }
+
+  function fmtSec(x) {
+    return x.toFixed(1).replace('.', ',') + ' s';
+  }
+
+  /* Tło karty bez wgranego napisu (wersja „-bez” z benchmarku), bo napis dorysowujemy sami. */
+  function bgImg(img) {
+    if (!img) return null;
+    return img.indexOf('-bez') === -1 ? img.replace(/\.png$/, '-bez.png') : img;
+  }
+
+  function validText(d) {
+    return d.validTo === 'bezterminowo' ? 'bezterminowo' : 'do ' + d.validTo;
+  }
+
+  /* ---------- Wspólne elementy ---------- */
+
+  function seg(simple) {
+    return '<div class="ap-seg" role="group" aria-label="Tryb ekranu">' +
+      '<button type="button" class="ap-seg-b" data-act="mode-simple" aria-pressed="' + (simple ? 'true' : 'false') + '">Prosty</button>' +
+      '<button type="button" class="ap-seg-b" data-act="mode-full" aria-pressed="' + (simple ? 'false' : 'true') + '">Pełny</button>' +
+      '</div>';
+  }
+
+  function topbar(simple) {
+    return '<header class="ap-top">' +
+      '<img class="ap-emblem" src="assets/icon-mobywatel.svg" alt="" width="32" height="32">' +
+      '<span class="ap-brand">mObywatel</span>' +
+      '<span class="ap-spacer"></span>' +
+      seg(simple) +
+      '</header>';
+  }
+
+  /* Dolna nawigacja: Dokumenty · Usługi · Podgląd · Więcej */
+  function tabbar(active) {
+    var items = [
+      { id: 'docs', label: 'Dokumenty', ico: 'doc', go: 'docs' },
+      { id: 'uslugi', label: 'Usługi', ico: 'grid', act: 'uslugi' },
+      { id: 'podglad', label: 'Podgląd', ico: 'eye', go: 'settings' },
+      { id: 'wiecej', label: 'Więcej', ico: 'dots', act: 'more' }
+    ];
+    return '<nav class="ap-tabbar" aria-label="Nawigacja mObywatela">' + items.map(function (it) {
+      var on = it.id === active;
+      var attr = it.go ? ' data-go="' + it.go + '"' : ' data-act="' + it.act + '"';
+      return '<button type="button" class="ap-tab' + (on ? ' on' : '') + '"' + attr +
+        (on ? ' aria-current="page"' : '') + '>' + icon(it.ico, 24) + '<span>' + esc(it.label) + '</span></button>';
+    }).join('') + '</nav>';
+  }
+
+  /* Delegowana obsługa kliknięć w ekranie. */
+  function bindNav(root, extra) {
+    function onClick(e) {
+      var t = e.target && e.target.closest ? e.target.closest('[data-go],[data-act]') : null;
+      if (!t || !root.contains(t)) return;
+      var a = t.getAttribute('data-act');
+      if (a) {
+        var fn = (extra && extra[a]) || ACTS[a];
+        if (typeof fn === 'function') fn(t);
+        return;
       }
+      var go = t.getAttribute('data-go');
+      if (go) {
+        var params = {};
+        var d = t.getAttribute('data-doc');
+        if (d) params.doc = d;
+        MO.router.go(go, params, { transition: t.getAttribute('data-tr') || 'push' });
+      }
+    }
+    root.addEventListener('click', onClick);
+    return function () { root.removeEventListener('click', onClick); };
+  }
+
+  /* Wstecz z przewidywalnym zapasowym ekranem (gdy stos historii jest pusty). */
+  function goBack(fallback) {
+    var before = MO.router.current();
+    MO.router.back();
+    var after = MO.router.current();
+    if (after.name === before.name && after.params === before.params) {
+      MO.router.go(fallback, {}, { transition: 'pop' });
+    }
+  }
+
+  function setMode(simple) {
+    MO.state.set({ simpleMode: simple });
+    MO.router.go(simple ? 'home' : 'docs', {}, { transition: 'fade' });
+  }
+
+  function lockPhone() {
+    MO.state.set({ unlocked: false });
+    MO.router.go('lock', {}, { transition: 'fade' });
+  }
+
+  /* ---------- Arkusze ---------- */
+
+  function srow(opts) {
+    var tag = opts.go || opts.act ? 'button' : 'div';
+    var attr = opts.go ? ' data-go="' + esc(opts.go) + '"' : (opts.act ? ' data-act="' + esc(opts.act) + '"' : '');
+    return '<' + tag + ' type="button" class="ap-srow' + (opts.danger ? ' is-danger' : '') + '"' + attr + '>' +
+      '<span class="ap-srow-ico">' + icon(opts.ico, 22) + '</span>' +
+      '<span class="ap-srow-txt"><span class="ap-srow-t">' + esc(opts.t) + '</span>' +
+      (opts.d ? '<span class="ap-srow-d">' + esc(opts.d) + '</span>' : '') + '</span>' +
+      (opts.pill ? '<span class="ap-pill">' + esc(opts.pill) + '</span>' : icon('chev', 20)) +
+      '</' + tag + '>';
+  }
+
+  function openMore() {
+    var rows = [
+      { go: 'security', ico: 'shield', t: 'Zabezpieczenia', d: 'Zgubiony telefon, ile trwa podgląd' },
+      { go: 'history', ico: 'history', t: 'Historia okazań', d: 'Kto i kiedy zobaczył Twoje dane' },
+      { go: 'architecture', ico: 'sparkle', t: 'Architektura', d: 'Jak to działa pod spodem' },
+      { go: 'future', ico: 'watch', t: 'W przyszłości', d: 'Co będzie dalej' },
+      { go: 'compare', ico: 'flash', t: 'Porównanie z dzisiejszą aplikacją', d: 'Dziś vs z podglądem' },
+      { act: 'lock', ico: 'lock', t: 'Zablokuj telefon', d: 'Wróć do ekranu blokady', danger: true }
+    ];
+    var html = '<div class="ap-slist">' + rows.map(srow).join('') + '</div>';
+    var s = MO.ui.sheet(html, { title: 'Więcej' });
+    s.body.addEventListener('click', function (e) {
+      var t = e.target.closest ? e.target.closest('[data-go],[data-act]') : null;
+      if (!t) return;
+      s.close();
+      if (t.getAttribute('data-act') === 'lock') { lockPhone(); return; }
+      MO.router.go(t.getAttribute('data-go'), {}, { transition: 'push' });
     });
   }
 
-  stub('home', 'app');
-  stub('doc-full', 'app');
-  stub('compare', 'app');
-  stub('docs', 'app');
+  function openServices() {
+    var rows = [
+      { ico: 'home', t: 'Zgłoszenie zmiany adresu', pill: 'Wkrótce' },
+      { ico: 'pharmacy', t: 'E-recepta i e-skierowanie', pill: 'Wkrótce' },
+      { ico: 'euro', t: 'Wniosek o ulgę', pill: 'Wkrótce' },
+      { ico: 'office', t: 'Wizyta w urzędzie online', pill: 'Wkrótce' }
+    ];
+    var html = '<p class="ap-sheet-p">Tu będą usługi urzędów. W tym prototypie działa podgląd dokumentów i ochrona danych.</p>' +
+      '<div class="ap-slist">' + rows.map(srow).join('') + '</div>';
+    MO.ui.sheet(html, { title: 'Usługi' });
+  }
+
+  function openKto() {
+    var html =
+      '<p class="ap-sheet-big">Gdy ktoś zadzwoni z numeru urzędu, mObywatel sprawdza, czy ten numer naprawdę należy do urzędu.</p>' +
+      '<p class="ap-sheet-p">Pokazuje wtedy jeden wyraźny wynik: prawdziwy, podejrzany albo nieznany. Ty decydujesz, czy rozmawiasz.</p>' +
+      '<button type="button" class="ap-btn ap-btn-primary ap-btn-xl" data-act="example">' + icon('phone', 24) + 'Pokaż przykład</button>';
+    var s = MO.ui.sheet(html, { title: 'Kto do mnie dzwoni?' });
+    s.body.addEventListener('click', function (e) {
+      var t = e.target.closest ? e.target.closest('[data-act="example"]') : null;
+      if (!t) return;
+      s.close();
+      MO.router.go('call', { verdict: 'yellow' }, { transition: 'up' });
+    });
+  }
+
+  function openPomoc() {
+    var html =
+      '<p class="ap-sheet-big">Kuba jest Twoją osobą zaufaną.</p>' +
+      '<p class="ap-sheet-p">Jeśli coś Cię niepokoi albo nie wiesz, co zrobić, zadzwoń do niego.</p>' +
+      '<a class="ap-btn ap-btn-primary ap-btn-xl" href="tel:+48500000000">' + icon('phone', 24) + 'Zadzwoń do Kuby</a>';
+    MO.ui.sheet(html, { title: 'Zadzwoń do Kuby (wnuk)' });
+  }
+
+  var ACTS = {
+    'mode-simple': function () { setMode(true); },
+    'mode-full': function () { setMode(false); },
+    'more': function () { openMore(); },
+    'uslugi': function () { openServices(); },
+    'kto': function () { openKto(); },
+    'pomoc': function () { openPomoc(); },
+    'mic': function () { MO.router.go('onboarding', {}, { transition: 'up' }); },
+    'back': function () { goBack('docs'); }
+  };
+
+  /* ---------- Start: tryb prosty (Halina) ---------- */
+
+  function tile(mod, label, ico, attr) {
+    return '<button type="button" class="ap-tile ap-tile-' + mod + '" ' + attr + '>' +
+      '<span class="ap-tile-ico">' + icon(ico, 32) + '</span>' +
+      '<span class="ap-tile-t">' + esc(label) + '</span>' +
+      '</button>';
+  }
+
+  function homeHtml() {
+    var p = persona();
+    var name = VOC[p.id] || p.imie;
+    return '<div class="ap-root ap-simple">' +
+      topbar(true) +
+      '<div class="ap-hello">' +
+        '<h1>Dzień dobry, ' + esc(name) + '</h1>' +
+        '<p>' + esc(MO.ui.fmtDate(new Date())) + '</p>' +
+      '</div>' +
+      '<div class="ap-tiles">' +
+        tile('docs', 'Moje dokumenty', 'doc', 'data-go="docs"') +
+        tile('lock', 'Co widać na ekranie blokady', 'lock', 'data-go="settings"') +
+        tile('call', 'Kto do mnie dzwoni?', 'phone', 'data-act="kto"') +
+        tile('help', 'Pomocy', 'users', 'data-act="pomoc"') +
+      '</div>' +
+      '<div class="ap-mic-wrap">' +
+        '<button type="button" class="ap-mic" data-act="mic" aria-label="Porozmawiaj z asystentem">' + icon('mic', 38) + '</button>' +
+        '<span class="ap-mic-cap">Powiedz, czego potrzebujesz</span>' +
+      '</div>' +
+      tabbar('uslugi') +
+    '</div>';
+  }
+
+  /* ---------- Lista dokumentów (tryb pełny) ---------- */
+
+  function docsHtml() {
+    var docs = persona().docs;
+    var cards = docs.map(function (d, i) {
+      return '<button type="button" class="ap-card ap-th-' + esc(d.theme) + '" data-go="doc-full" data-doc="' + esc(d.id) + '"' +
+        ' style="z-index:' + (i + 1) + '" aria-label="' + esc(d.name + ', ' + d.status) + '">' +
+        (bgImg(d.img) ? '<span class="ap-card-bg" style="background-image:url(' + esc(bgImg(d.img)) + ')"></span>' : '') +
+        '<span class="ap-card-head">' +
+          '<span class="ap-card-name">' + esc(d.name) + '</span>' +
+          '<span class="ap-card-meta">' + (d.statusOk ? icon('check', 14) : '') + esc(d.status) + ' · ' + esc(validText(d)) + '</span>' +
+        '</span>' +
+      '</button>';
+    }).join('');
+    return '<div class="ap-root">' +
+      topbar(false) +
+      '<h1 class="ap-title">Dokumenty</h1>' +
+      '<p class="ap-lead">Dotknij dokumentu, aby go otworzyć. Dane osobowe zobaczysz po potwierdzeniu Face ID.</p>' +
+      '<div class="ap-stack">' + cards + '</div>' +
+      tabbar('docs') +
+    '</div>';
+  }
+
+  /* ---------- Pełny dokument ---------- */
+
+  function fullShell() {
+    return '<div class="ap-root ap-fullscr">' +
+      '<header class="ap-top">' +
+        '<button type="button" class="ap-iconbtn" data-act="back" aria-label="Wstecz">' + icon('back', 24) + '</button>' +
+        '<span class="ap-brand">Dokument</span>' +
+        '<span class="ap-spacer"></span>' +
+        '<button type="button" class="ap-iconbtn" data-act="eye" aria-pressed="false" aria-label="Ukryj dane">' + icon('eye', 24) + '</button>' +
+      '</header>' +
+      '<div class="ap-slot">' +
+        '<div class="ap-skel" aria-hidden="true"><div class="ap-skel-card"></div><div class="ap-skel-line"></div><div class="ap-skel-line short"></div></div>' +
+      '</div>' +
+      tabbar('docs') +
+    '</div>';
+  }
+
+  function fullBody(doc, hidden) {
+    var p = persona();
+    var rows = doc.full.rows.map(function (r) {
+      return '<div class="ap-row"><span class="ap-row-k">' + esc(r[0]) + '</span>' +
+        '<span class="ap-row-v' + (hidden ? ' is-hidden' : '') + '">' + (hidden ? '•••• ••••' : esc(r[1])) + '</span></div>';
+    }).join('');
+    return '<article class="ap-full ap-th-' + esc(doc.theme) + ' fade-in">' +
+        (bgImg(doc.img) ? '<span class="ap-card-bg" style="background-image:url(' + esc(bgImg(doc.img)) + ')"></span>' : '') +
+        '<div class="ap-full-top">' +
+          '<div class="ap-full-issuer">' + esc(doc.issuer) + '</div>' +
+          '<div class="ap-full-name">' + esc(doc.name) + '</div>' +
+          '<div class="ap-card-meta">' + (doc.statusOk ? icon('check', 14) : '') + esc(doc.status) + '</div>' +
+        '</div>' +
+        '<img class="ap-full-photo" src="' + esc(p.photo) + '" alt="Zdjęcie: ' + esc(p.imie + ' ' + p.nazwisko) + '" width="84" height="104">' +
+        '<div class="ap-full-foot">' + esc(validText(doc).replace(/^do /, 'Ważny do ').replace('bezterminowo', 'Ważny bezterminowo')) + '</div>' +
+      '</article>' +
+      '<div class="ap-panel">' + rows + '</div>' +
+      '<p class="ap-note">Te dane widzisz tylko Ty. Na ekranie blokady ich nie ma.</p>' +
+      '<div class="ap-actions">' +
+        '<button type="button" class="ap-btn ap-btn-primary ap-btn-xl" data-go="present-qr" data-doc="' + esc(doc.id) + '">' +
+          icon('qr', 24) + 'Pokaż QR</button>' +
+      '</div>' +
+      '<div class="ap-legal">' + MO.ui.legalCard(doc.legal) + '</div>' +
+      MO.ui.techTag(['enclave', 'sdjwt']);
+  }
+
+  function paintFull(root, doc, hidden) {
+    var slot = root.querySelector('.ap-slot');
+    if (!slot) return;
+    slot.innerHTML = fullBody(doc, hidden);
+    var eye = root.querySelector('[data-act="eye"]');
+    if (eye) {
+      eye.setAttribute('aria-pressed', hidden ? 'true' : 'false');
+      eye.setAttribute('aria-label', hidden ? 'Pokaż dane' : 'Ukryj dane');
+      eye.innerHTML = icon(hidden ? 'eyeOff' : 'eye', 24);
+    }
+  }
+
+  /* ---------- Porównanie: Dziś vs z podglądem ---------- */
+
+  function laneSteps(list, cls) {
+    return list.map(function (st, i) {
+      return '<li class="ap-step" data-i="' + i + '" data-state="todo">' +
+        '<span class="ap-step-dot" aria-hidden="true"></span>' +
+        '<span class="ap-step-txt">' + esc(st.t) + '</span>' +
+        '<span class="ap-step-t">' + esc(fmtSec(st.s)) + '</span>' +
+        '</li>';
+    }).join('');
+  }
+
+  function compareHtml() {
+    var doc = resolveDoc('emeryt');
+    var p = persona();
+    var ctrlRows = doc.full.rows.slice(0, 3).map(function (r) {
+      return '<div class="ap-row"><span class="ap-row-k">' + esc(r[0]) + '</span><span class="ap-row-v">' + esc(r[1]) + '</span></div>';
+    }).join('');
+    return '<div class="ap-root">' +
+      topbar(false) +
+      '<h1 class="ap-title">Dziś vs z podglądem</h1>' +
+      '<p class="ap-lead">Ile trwa pokazanie prawa do ulgi kontrolerowi?</p>' +
+
+      '<section class="ap-lane ap-lane-today" data-lane="left">' +
+        '<div class="ap-lane-head"><span class="ap-lane-name">Dziś</span><span class="ap-lane-clock" data-clock>0,0 s</span></div>' +
+        '<ol class="ap-steps">' + laneSteps(LEFT) + '</ol>' +
+        '<div class="ap-bar"><span class="ap-bar-fill" data-fill></span></div>' +
+      '</section>' +
+
+      '<section class="ap-lane ap-lane-preview" data-lane="right">' +
+        '<div class="ap-lane-head"><span class="ap-lane-name">Z podglądem</span><span class="ap-lane-clock" data-clock>0,0 s</span></div>' +
+        '<ol class="ap-steps">' + laneSteps(RIGHT) + '</ol>' +
+        '<div class="ap-bar"><span class="ap-bar-fill" data-fill></span></div>' +
+      '</section>' +
+
+      '<div class="ap-actions">' +
+        '<button type="button" class="ap-btn ap-btn-primary ap-btn-xl" data-act="race" data-race-btn>' + icon('flash', 24) + 'Uruchom porównanie</button>' +
+      '</div>' +
+
+      '<div class="ap-verdict" data-verdict>' +
+        '<div class="ap-verdict-big">2 s zamiast 14 s</div>' +
+        '<p>Jeden krok zamiast pięciu. Bez Face ID i bez szukania w menu. Kontroler dostaje to samo, co z legitymacji.</p>' +
+      '</div>' +
+
+      '<section class="ap-ctrl-wrap">' +
+        '<h2 class="ap-h2">Co widzi kontroler</h2>' +
+        '<div class="ap-ctrl ap-ctrl-today">' +
+          '<div class="ap-ctrl-tag is-bad">Dziś</div>' +
+          '<div class="ap-ctrl-name">' + esc(p.imie + ' ' + p.nazwisko) + '</div>' +
+          '<div class="ap-panel ap-panel-in">' + ctrlRows + '</div>' +
+          '<p class="ap-ctrl-cap">Cały dowód z PESEL-em i adresem, a kontrola potrzebuje jednej informacji.</p>' +
+        '</div>' +
+        '<div class="ap-ctrl ap-ctrl-preview">' +
+          '<div class="ap-ctrl-tag is-ok">Z podglądem</div>' +
+          '<div class="ap-ctrl-ok">' + esc(doc.status) + (doc.statusOk ? ' ✓' : '') + '</div>' +
+          '<div class="ap-ctrl-claim">' + esc(doc.claim) + '</div>' +
+          '<p class="ap-ctrl-cap">Kontroler widzi status i uprawnienie. Nic więcej.</p>' +
+        '</div>' +
+      '</section>' +
+      tabbar('wiecej') +
+    '</div>';
+  }
+
+  /* ---------- Rejestracja ekranów ---------- */
+
+  MO.router.register('home', {
+    layer: 'app',
+    statusBar: 'dark',
+    render: function () { return homeHtml(); },
+    mount: function (root) { return bindNav(root); }
+  });
+
+  MO.router.register('docs', {
+    layer: 'app',
+    statusBar: 'dark',
+    render: function () { return docsHtml(); },
+    mount: function (root) { return bindNav(root); }
+  });
+
+  MO.router.register('doc-full', {
+    layer: 'app',
+    statusBar: 'dark',
+    render: function () { return fullShell(); },
+    mount: function (root, params) {
+      var doc = resolveDoc(params && params.doc);
+      var hidden = false;
+      var alive = true;
+      var unbind = bindNav(root, {
+        eye: function () { hidden = !hidden; paintFull(root, doc, hidden); }
+      });
+      if (MO.state.get().unlocked) {
+        paintFull(root, doc, hidden);
+      } else {
+        MO.ui.faceId({ label: 'Face ID' }).then(function () {
+          if (alive) paintFull(root, doc, hidden);
+        });
+      }
+      return function () { alive = false; unbind(); };
+    }
+  });
+
+  MO.router.register('compare', {
+    layer: 'app',
+    statusBar: 'dark',
+    render: function () { return compareHtml(); },
+    mount: function (root) {
+      var unbind = bindNav(root, { race: function (btn) { start(btn); } });
+      var total = LEFT.reduce(function (a, s) { return a + s.s; }, 0);
+      var rightTotal = RIGHT.reduce(function (a, s) { return a + s.s; }, 0);
+      var leftEl = root.querySelector('[data-lane="left"]');
+      var rightEl = root.querySelector('[data-lane="right"]');
+      var leftSteps = leftEl ? leftEl.querySelectorAll('.ap-step') : [];
+      var rightSteps = rightEl ? rightEl.querySelectorAll('.ap-step') : [];
+      var leftClock = leftEl ? leftEl.querySelector('[data-clock]') : null;
+      var rightClock = rightEl ? rightEl.querySelector('[data-clock]') : null;
+      var leftFill = leftEl ? leftEl.querySelector('[data-fill]') : null;
+      var rightFill = rightEl ? rightEl.querySelector('[data-fill]') : null;
+      var verdict = root.querySelector('[data-verdict]');
+      var raceBtn = root.querySelector('[data-race-btn]');
+      var t0 = 0;
+      var raf = 0;
+      var alive = true;
+
+      function setState(el, state) {
+        if (el.getAttribute('data-state') === state) return;
+        el.setAttribute('data-state', state);
+        el.classList.toggle('is-active', state === 'active');
+        el.classList.toggle('is-done', state === 'done');
+        var dot = el.querySelector('.ap-step-dot');
+        if (dot) dot.textContent = state === 'done' ? '✓' : '';
+      }
+
+      function lane(list, steps, clock, fill, total2, sim) {
+        var cum = 0;
+        for (var i = 0; i < list.length; i++) {
+          var start = cum;
+          cum += list[i].s;
+          var st = sim >= cum ? 'done' : (sim >= start ? 'active' : 'todo');
+          if (steps[i]) setState(steps[i], st);
+        }
+        var shown = Math.min(sim, total2);
+        if (clock) clock.textContent = fmtSec(shown);
+        if (fill) fill.style.width = (shown / total2 * 100).toFixed(2) + '%';
+      }
+
+      function render(sim) {
+        lane(LEFT, leftSteps, leftClock, leftFill, total, sim);
+        lane(RIGHT, rightSteps, rightClock, rightFill, rightTotal, sim);
+      }
+
+      function reset() {
+        render(0);
+        if (verdict) verdict.classList.remove('on');
+      }
+
+      function finish() {
+        render(total);
+        if (verdict) verdict.classList.add('on');
+        if (raceBtn) {
+          raceBtn.disabled = false;
+          raceBtn.lastChild.textContent = 'Uruchom ponownie';
+        }
+      }
+
+      function frame(now) {
+        if (!alive) return;
+        var sim = (now - t0) / 1000 * SPEED;
+        if (sim >= total) {
+          finish();
+          raf = 0;
+          return;
+        }
+        render(sim);
+        raf = requestAnimationFrame(frame);
+      }
+
+      function start(btn) {
+        if (raf) cancelAnimationFrame(raf);
+        reset();
+        if (btn) {
+          btn.disabled = true;
+          if (btn.lastChild) btn.lastChild.textContent = 'Porównanie trwa…';
+        }
+        t0 = performance.now();
+        raf = requestAnimationFrame(frame);
+      }
+
+      reset();
+      return function () {
+        alive = false;
+        if (raf) cancelAnimationFrame(raf);
+        unbind();
+      };
+    }
+  });
+
+  /* Zmiana persony (np. przełącznik w panelu reżysera): przerysuj bieżący ekran. */
+  try {
+    MO.state.on('change', function (s, patch) {
+      if (!patch || patch.persona === undefined) return;
+      var cur = MO.router.current();
+      if (MY_SCREENS.indexOf(cur.name) !== -1) MO.router.rerender();
+    });
+  } catch (e) { /* ignore */ }
 })();
