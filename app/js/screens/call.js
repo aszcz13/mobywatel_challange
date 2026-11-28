@@ -7,7 +7,7 @@
   window.MO = window.MO || {};
 
   var NUM_ZUS = '+48 22 560 16 00';
-  var NUM_OBCY = '+48 732 118 904';
+  var NUM_OBCY = '+44 20 7946 0123';
   var PANEL_MS = 800;     // panel mObywatela wsuwa się po 0,8 s
   var REVEAL_MS = 2000;   // werdykt po „Sprawdzam połączenie…”
   var HOLD_MS = 2000;     // „Ktoś mnie naciska”: przytrzymanie 2 s
@@ -32,7 +32,7 @@
       body: 'Rozłącz się i oddzwoń sam.'
     },
     unknown: {
-      number: NUM_OBCY, label: 'Brak w rejestrach',
+      number: NUM_OBCY, label: 'Numer zagraniczny, brak w rejestrach',
       head: 'Nieznany numer',
       body: 'ZUS nigdy nie prosi o kod BLIK, przelew ani instalację aplikacji.'
     }
@@ -158,7 +158,7 @@
 
   function callHtml(key) {
     var V = VERDICTS[key];
-    var hold = key === 'yellow' || key === 'unknown';
+    var hold = key !== 'green';
     return '<section class="cl-call cl-v-' + key + '" data-verdict="' + key + '">' +
       '<div class="cl-wall" aria-hidden="true"><i class="cl-blob b1"></i><i class="cl-blob b2"></i><i class="cl-blob b3"></i></div>' +
       '<header class="cl-top">' +
@@ -279,7 +279,7 @@
     root.addEventListener('click', onClick);
     T.on(function () { root.removeEventListener('click', onClick); });
 
-    if (key === 'yellow' || key === 'unknown') {
+    if (key !== 'green') {
       bindHold(root, T, function () { ctx.onLockdown(); });
     }
     return function () { T.done(); };
@@ -525,7 +525,7 @@
         cols.forEach(function (c) { c.style.zoom = ''; });
         return;
       }
-      var s1 = (window.innerHeight - 230) / 844;
+      var s1 = (window.innerHeight - 165) / 844;
       var s2 = (window.innerWidth - 48) / 836;
       var s = Math.max(0.45, Math.min(1, s1, s2));
       cols.forEach(function (c) { c.style.zoom = String(s); });

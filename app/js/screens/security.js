@@ -135,7 +135,7 @@
 
     var lostAction = off
       ? '<p class="sc-hint sc-hint-off">' + icon('check', 16) + 'Podgląd jest już wyłączony.</p>'
-      : '<button type="button" class="sc-btn sc-btn-red sc-btn-block" data-lost>' + icon('phoneOff', 20) + 'Zgubiłem telefon</button>' +
+      : '<button type="button" class="sc-btn sc-btn-red sc-btn-block" data-lost>' + icon('phoneOff', 20) + 'Zgubiony telefon: wyłącz podgląd</button>' +
         '<p class="sc-hint">Możesz to zrobić też z mObywatela na innym telefonie albo na gov.pl.</p>';
 
     var html =
@@ -163,12 +163,12 @@
           '</div>' +
         '</section>' +
 
-        // 2. Zgubiłem telefon
+        // 2. Zgubiony telefon
         '<section class="sc-card sc-card-danger">' +
           '<div class="sc-row">' +
             '<span class="sc-ico sc-ico-red">' + icon('phoneOff', 22) + '</span>' +
             '<div class="sc-row-body">' +
-              '<h2 class="sc-h">Zgubiłem telefon</h2>' +
+              '<h2 class="sc-h">Zgubiony lub skradziony telefon</h2>' +
               '<p class="sc-p">Wyłącza podgląd na ekranie blokady. Nikt nie zobaczy dokumentów, dopóki nie odblokujesz telefonu.</p>' +
             '</div>' +
           '</div>' +
@@ -291,9 +291,9 @@
 
   function openReportSheet(onReport) {
     var html =
-      '<p class="sc-sheet-p">Jeśli nie wiesz, kto sprawdzał Twój dokument, zgłoś to. Zgłoszenie trafi do »Bezpiecznie w sieci«, a zespół pomoże sprawdzić sprawę.</p>' +
+      '<p class="sc-sheet-p">Jeśli nie wiesz, kto sprawdzał Twój dokument, zgłoś to. Zgłoszenie trafi do „Bezpiecznie w sieci”, a zespół pomoże sprawdzić sprawę.</p>' +
       '<div class="sc-sheet-actions">' +
-        '<button type="button" class="sc-btn sc-btn-primary sc-btn-block" data-report>' + icon('shield', 20) + 'Zgłoś przez »Bezpiecznie w sieci«</button>' +
+        '<button type="button" class="sc-btn sc-btn-primary sc-btn-block" data-report>' + icon('shield', 20) + 'Zgłoś przez „Bezpiecznie w sieci”</button>' +
         '<button type="button" class="sc-btn sc-btn-ghost sc-btn-block" data-cancel>Anuluj</button>' +
       '</div>';
     var sh = MO.ui.sheet(html, { title: 'Nie rozpoznaję tego' });
@@ -305,16 +305,21 @@
 
   /* ---------- Architektura: jeden schemat ---------- */
 
+  // Wypełniony grot strzałki (trójkąt) o czubku w (x, H).
+  function tri(x, H) {
+    return '<path class="sc-head" d="M' + (x - 6) + ' ' + (H - 11) + ' L' + x + ' ' + H + ' L' + (x + 6) + ' ' + (H - 11) + ' Z"/>';
+  }
+
   // Łącznik pionowy z animowanymi kropkami (SMIL, bez JS) i etykietą.
   function vlink(label, h, tone) {
     var H = h || 46;
     var t = tone || 'main';
-    var p = 'M175 0 V' + (H - 8);
+    var p = 'M175 0 V' + (H - 11);
     return '<div class="sc-link sc-tone-' + t + '">' +
       '<svg viewBox="0 0 350 ' + H + '" aria-hidden="true" focusable="false">' +
         '<path class="sc-track" d="' + p + '"/>' +
         '<path class="sc-flow" d="' + p + '"/>' +
-        '<path class="sc-head" d="M170 ' + (H - 13) + ' L175 ' + H + ' L180 ' + (H - 13) + '"/>' +
+        tri(175, H) +
         '<circle class="sc-dot" r="3.6"><animateMotion dur="1.9s" repeatCount="indefinite" path="' + p + '"/></circle>' +
         '<circle class="sc-dot" r="3.6"><animateMotion dur="1.9s" begin="-0.95s" repeatCount="indefinite" path="' + p + '"/></circle>' +
       '</svg>' +
@@ -324,14 +329,14 @@
 
   // Rozgałęzienie: jedno wejście u góry, dwa wyjścia (lewe x=84.5, prawe x=265.5).
   function splitLink(H) {
-    var pl = 'M175 0 V20 H84.5 V' + (H - 8);
-    var pr = 'M175 20 H265.5 V' + (H - 8);
+    var pl = 'M175 0 V20 H84.5 V' + (H - 11);
+    var pr = 'M175 20 H265.5 V' + (H - 11);
     return '<div class="sc-link sc-link-split sc-tone-main">' +
       '<svg viewBox="0 0 350 ' + H + '" aria-hidden="true" focusable="false">' +
         '<path class="sc-track" d="' + pl + '"/><path class="sc-track" d="' + pr + '"/>' +
         '<path class="sc-flow" d="' + pl + '"/><path class="sc-flow" d="' + pr + '"/>' +
-        '<path class="sc-head" d="M79.5 ' + (H - 13) + ' L84.5 ' + H + ' L89.5 ' + (H - 13) + '"/>' +
-        '<path class="sc-head" d="M260.5 ' + (H - 13) + ' L265.5 ' + H + ' L270.5 ' + (H - 13) + '"/>' +
+        tri(84.5, H) +
+        tri(265.5, H) +
         '<circle class="sc-dot" r="3.6"><animateMotion dur="1.9s" repeatCount="indefinite" path="' + pl + '"/></circle>' +
         '<circle class="sc-dot" r="3.6"><animateMotion dur="1.9s" begin="-0.95s" repeatCount="indefinite" path="' + pl + '"/></circle>' +
         '<circle class="sc-dot" r="3.6"><animateMotion dur="1.9s" begin="-0.4s" repeatCount="indefinite" path="' + pr + '"/></circle>' +
@@ -341,13 +346,13 @@
 
   // Zbieżność: dwa wejścia (x=84.5 i 265.5) schodzą do jednego punktu.
   function mergeLink(H) {
-    var pl = 'M84.5 0 V20 H175 V' + (H - 8);
-    var pr = 'M265.5 0 V20 H175 V' + (H - 8);
+    var pl = 'M84.5 0 V20 H175 V' + (H - 11);
+    var pr = 'M265.5 0 V20 H175 V' + (H - 11);
     return '<div class="sc-link sc-link-split sc-tone-main">' +
       '<svg viewBox="0 0 350 ' + H + '" aria-hidden="true" focusable="false">' +
         '<path class="sc-track" d="' + pl + '"/><path class="sc-track" d="' + pr + '"/>' +
         '<path class="sc-flow" d="' + pl + '"/><path class="sc-flow" d="' + pr + '"/>' +
-        '<path class="sc-head" d="M170 ' + (H - 13) + ' L175 ' + H + ' L180 ' + (H - 13) + '"/>' +
+        tri(175, H) +
         '<circle class="sc-dot" r="3.6"><animateMotion dur="1.9s" repeatCount="indefinite" path="' + pl + '"/></circle>' +
         '<circle class="sc-dot" r="3.6"><animateMotion dur="1.9s" begin="-0.6s" repeatCount="indefinite" path="' + pr + '"/></circle>' +
       '</svg></div>';
@@ -527,7 +532,7 @@
         bindCommon(root, on);
         on(root.querySelector('[data-unknown]'), 'click', function () {
           openReportSheet(function () {
-            MO.ui.toast('Zgłoszenie przyjęte (symulacja). Zespół »Bezpiecznie w sieci« sprawdzi sprawę.', { kind: 'ok', ms: 3600 });
+            MO.ui.toast('Zgłoszenie przyjęte (symulacja). Zespół „Bezpiecznie w sieci” sprawdzi sprawę.', { kind: 'ok', ms: 3600 });
           });
         });
       });
@@ -589,7 +594,7 @@
   /* ---------- Panel reżysera ---------- */
 
   MO.director.section('security', 'Zabezpieczenia', 50);
-  MO.director.button('security', 'Zgubiłem telefon', function () {
+  MO.director.button('security', 'Zgubiony telefon', function () {
     if (MO.state.get().previewEnabled === false) {
       MO.ui.toast('Podgląd jest już wyłączony.', { kind: 'info' });
       return;

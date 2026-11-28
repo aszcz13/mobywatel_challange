@@ -625,10 +625,9 @@
   animation: scDash .9s linear infinite;
 }
 .sc-head {
-  fill: none;
+  fill: var(--tone);
   stroke: var(--tone);
-  stroke-width: 2;
-  stroke-linecap: round;
+  stroke-width: 1.5;
   stroke-linejoin: round;
 }
 .sc-dot {

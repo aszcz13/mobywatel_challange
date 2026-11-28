@@ -156,12 +156,14 @@
 
   function openServices() {
     var rows = [
-      { ico: 'home', t: 'Zgłoszenie zmiany adresu', pill: 'Wkrótce' },
-      { ico: 'pharmacy', t: 'E-recepta i e-skierowanie', pill: 'Wkrótce' },
-      { ico: 'euro', t: 'Wniosek o ulgę', pill: 'Wkrótce' },
-      { ico: 'office', t: 'Wizyta w urzędzie online', pill: 'Wkrótce' }
+      { ico: 'shield', t: 'Zastrzeż PESEL', d: 'Ochrona przed wyłudzeniem kredytu', pill: 'Wkrótce' },
+      { ico: 'card', t: 'Wniosek o nowy dowód osobisty', d: 'Bez wizyty po formularz', pill: 'Wkrótce' },
+      { ico: 'users', t: 'Karta Dużej Rodziny', d: 'Wniosek i dokument w telefonie', pill: 'Wkrótce' },
+      { ico: 'euro', t: 'Wniosek o 800+', d: 'Złożysz go w kilka minut', pill: 'Wkrótce' },
+      { ico: 'doc', t: 'e-Doręczenia', d: 'Pisma z urzędów w jednym miejscu', pill: 'Wkrótce' },
+      { ico: 'office', t: 'Wizyta w urzędzie', d: 'Umów termin online', pill: 'Wkrótce' }
     ];
-    var html = '<p class="ap-sheet-p">Tu będą usługi urzędów. W tym prototypie działa podgląd dokumentów i ochrona danych.</p>' +
+    var html = '<p class="ap-sheet-p">Tu będą usługi urzędów, takie jak w dzisiejszym mObywatelu. W tym prototypie działają podgląd dokumentów i ochrona danych.</p>' +
       '<div class="ap-slist">' + rows.map(srow).join('') + '</div>';
     MO.ui.sheet(html, { title: 'Usługi' });
   }
@@ -227,7 +229,7 @@
         '<button type="button" class="ap-mic" data-act="mic" aria-label="Porozmawiaj z asystentem">' + icon('mic', 38) + '</button>' +
         '<span class="ap-mic-cap">Powiedz, czego potrzebujesz</span>' +
       '</div>' +
-      tabbar('uslugi') +
+      tabbar('') +
     '</div>';
   }
 
