@@ -195,7 +195,7 @@
 }
 .pr-status {
   margin-top: 6px;
-  font: 800 62px/.92 var(--sans);
+  font: 800 56px/.92 var(--sans);
   letter-spacing: -.035em;
   white-space: nowrap;
   text-shadow: 0 2px 22px rgba(0, 0, 0, .18);

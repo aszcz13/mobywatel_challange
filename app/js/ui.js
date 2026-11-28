@@ -16,6 +16,7 @@
     if (v && v.__raw) return String(v);
     if (Array.isArray(v)) return v.map(esc).join('');
     return String(v == null ? '' : v)
+      .replace(/(PESEL|PIN|QR)-(?=[a-ząćęłńóśźż])/g, '$1\u2011')
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }

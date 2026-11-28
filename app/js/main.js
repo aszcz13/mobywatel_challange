@@ -20,7 +20,16 @@
     setInterval(tick, 1000);
   }
 
+  /* Telefon + panel skalują się do wysokości okna (np. laptop 1280x720). */
+  function fit() {
+    var h = window.innerHeight || 900;
+    var k = Math.max(.55, Math.min(1, (h - 96) / 866));
+    document.documentElement.style.setProperty('--k', k.toFixed(3));
+  }
+
   function boot() {
+    fit();
+    window.addEventListener('resize', fit);
     var params = MO.state.params();
     var s = MO.state.get();
 
@@ -35,7 +44,9 @@
 
     var start = params.ekran && MO.router.has(params.ekran) ? params.ekran : 'lock';
     var startParams = {};
-    if (params.doc) startParams.doc = params.doc;
+    Object.keys(params).forEach(function (k) {
+      if (['ekran', 'reset', 'osoba', 'tech', 'demo'].indexOf(k) === -1) startParams[k] = params[k];
+    });
     MO.router.go(start, startParams, { transition: 'none', replace: true });
   }
 
