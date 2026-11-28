@@ -141,6 +141,7 @@
     var lvls = p.docs.map(function (d) { return levelOf(d.id); });
     var caption = lvls.some(function (l) { return l >= 3; }) ? 'Widoczne dane osobowe' : 'Tak wygląda ekran blokady';
     return '<div class="st-screen">' +
+      '<div class="st-cover" aria-hidden="true"></div>' +
       '<header class="hdr">' +
         '<button type="button" class="hdr-back" data-back aria-label="Wstecz">' + icon('back', 24) + '</button>' +
         '<h1 class="hdr-title" tabindex="-1">Podgląd na ekranie blokady</h1>' +
@@ -158,8 +159,6 @@
         '</div>' +
       '</section>' +
       '<section class="st-list" aria-label="Dokumenty">' +
-        '<div class="st-sec-row"><h2 class="st-sec">Dokumenty</h2>' +
-        '<p class="st-sec-hint">Zmiana od razu widać wyżej</p></div>' +
         rows +
         '<div class="st-collapse" data-legal><div class="st-collapse-in">' + MO.ui.legalCard('rodo') + '</div></div>' +
       '</section>' +

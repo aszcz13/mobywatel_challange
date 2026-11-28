@@ -6,6 +6,17 @@
 /* ---------- Ekran ---------- */
 .st-screen { min-height: 100%; padding-bottom: 56px; }
 
+/* Tło pod paskiem stanu: treść przewijana nie prześwituje przez zegar (zerowa wysokość w układzie). */
+.st-cover {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  height: 48px;
+  margin-bottom: -48px;
+  background: var(--bg);
+  pointer-events: none;
+}
+
 /* ---------- Makieta na żywo: sticky, pod nagłówkiem ---------- */
 .st-live {
   position: sticky;
@@ -14,10 +25,21 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  margin: 8px 0 0;
-  padding: 6px 20px 14px;
-  background: linear-gradient(var(--bg) 84%, rgba(242, 243, 247, 0));
+  gap: 6px;
+  margin: 6px 0 0;
+  padding: 4px 20px 10px;
+  background: var(--bg);
+}
+/* Miękkie zejście treści pod makietę, gdy lista przewija się pod spodem. */
+.st-live::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 14px;
+  background: linear-gradient(var(--bg), rgba(242, 243, 247, 0));
+  pointer-events: none;
 }
 .st-live-cap {
   display: inline-flex;
@@ -51,7 +73,7 @@
 .st-phone {
   position: relative;
   width: 150px;
-  height: 310px;
+  height: 300px;
   flex: 0 0 auto;
   border-radius: 30px;
   overflow: hidden;
@@ -64,7 +86,7 @@
   box-shadow:
     0 0 0 3px #17181d,
     0 0 0 4px #3f4148,
-    0 26px 40px -18px rgba(20, 22, 40, .6);
+    0 14px 22px -14px rgba(20, 22, 40, .5);
 }
 .st-phone::after {
   content: "";
@@ -231,18 +253,8 @@
 
 /* ---------- Sekcja dokumentów ---------- */
 .st-list { padding: 4px 20px 0; }
-.st-sec-row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  margin: 16px 0 10px;
-}
-.st-sec { margin: 0; font: var(--t-h3); letter-spacing: var(--t-h3-ls); color: var(--ink); }
-.st-sec-hint { margin: 0; font: var(--t-body-s); color: var(--ink2); text-align: right; }
-
 .st-doc { padding: 14px 14px 12px; margin-bottom: 12px; }
-.st-doc-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.st-doc-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
 .st-tile {
   width: 40px;
   height: 40px;
@@ -268,8 +280,8 @@
   align-items: center;
   gap: 12px;
   width: 100%;
-  min-height: 48px;
-  padding: 8px 12px 8px 10px;
+  min-height: 46px;
+  padding: 6px 12px 6px 10px;
   border: 2px solid transparent;
   border-radius: var(--r-sm);
   background: #f3f4f8;
@@ -544,6 +556,16 @@
 }
 .st-mic-cap { margin: 0; font: 600 16px/22px var(--sans); color: var(--ink); }
 .st-mic-alt { margin: 0; font: var(--t-body-s); color: var(--ink2); }
+
+/* ---------- Telefon (≤520 px): mniejsza makieta, żeby pierwszy wybór mieścił się w ekranie ---------- */
+@media (max-width: 520px) {
+  .st-phone { width: 136px; height: 272px; border-radius: 27px; }
+  .st-ph-clock { top: 26px; font-size: 33px; }
+  .st-ph-date { top: 64px; }
+  .st-stack { top: 84px; bottom: 34px; }
+  .st-ph-foot { bottom: 17px; }
+  .st-live { gap: 4px; padding-bottom: 8px; }
+}
 
 /* ---------- Ruch: wyłączony, gdy użytkownik tego chce ---------- */
 @media (prefers-reduced-motion: reduce) {

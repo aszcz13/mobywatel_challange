@@ -370,7 +370,7 @@
     var end = startLockdown(false);
     var timeEl = root.querySelector('[data-count]');
     var untilEl = root.querySelector('[data-until]');
-    if (untilEl) untilEl.textContent = 'Do ' + MO.ui.fmtDate(end) + ', godz. ' + MO.ui.fmtTime(end, false);
+    if (untilEl) untilEl.textContent = MO.ui.fmtDate(end) + ', godz. ' + MO.ui.fmtTime(end, false);
     var tick = function () {
       var left = Math.max(0, end.getTime() - Date.now());
       if (timeEl) timeEl.textContent = fmtHMS(left);

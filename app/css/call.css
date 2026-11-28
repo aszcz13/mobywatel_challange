@@ -19,7 +19,8 @@
   min-height: 100%;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  overflow: hidden auto;
+  scrollbar-width: none;
   color: #fff;
 }
 .cl-v-green { --tint: #1f7a3a; --vc: #1f9d4c; --vw: #6ee7a0; }
@@ -44,10 +45,10 @@
 .cl-blob.b2 { width: 320px; height: 320px; right: -150px; top: 230px; background: #2d2a6e; }
 .cl-blob.b3 { width: 300px; height: 300px; left: -40px; bottom: -140px; background: #0c4a66; }
 
-.cl-top { padding: 62px 20px 0; text-align: center; }
+.cl-top { padding: 56px 20px 0; text-align: center; }
 .cl-avatar {
-  width: 80px;
-  height: 80px;
+  width: 64px;
+  height: 64px;
   margin: 0 auto;
   border-radius: 50%;
   display: grid;
@@ -63,7 +64,7 @@
 }
 .cl-num {
   margin: 6px 0 0;
-  font: 700 clamp(30px, 9.6vw, 40px)/44px var(--sans);
+  font: 700 clamp(29px, 9.4vw, 36px)/42px var(--sans);
   letter-spacing: -.01em;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -78,7 +79,7 @@
   display: flex;
   justify-content: center;
   gap: 64px;
-  margin-top: 28px;
+  margin-top: 22px;
 }
 .cl-bw {
   display: flex;
@@ -112,7 +113,7 @@
 }
 
 /* „Ktoś mnie naciska”: tylko przy żółtym i nieznanym werdykcie */
-.cl-holdwrap { padding: 20px 20px 0; }
+.cl-holdwrap { padding: 16px 20px 0; }
 .cl-hold {
   width: 100%;
   min-height: 64px;
@@ -174,7 +175,7 @@
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  min-height: 170px;
+  min-height: 0;
   padding: 32px 24px 36px;
   text-align: center;
   transition: opacity .3s var(--ease);
@@ -232,6 +233,7 @@
   transform: translate3d(0, 24px, 0);
   transition: opacity .42s var(--ease), transform .42s var(--ease-spring);
 }
+.cl-panel:not(.is-revealed) .cl-verdict { position: absolute; left: 0; right: 0; top: 0; visibility: hidden; }
 .cl-panel.is-revealed .cl-verdict { opacity: 1; transform: none; }
 .cl-panel.is-revealed .cl-checking { opacity: 0; pointer-events: none; }
 
@@ -272,7 +274,7 @@
 }
 .cl-vtitle {
   margin-top: 4px;
-  font: 800 24px/30px var(--sans);
+  font: 800 22px/28px var(--sans);
   letter-spacing: -.015em;
   text-wrap: balance;
 }
@@ -289,7 +291,7 @@
 }
 .cl-speak:disabled { opacity: .4; }
 
-.cl-vbody { padding: 16px 20px calc(36px + env(safe-area-inset-bottom, 0px)); }
+.cl-vbody { padding: 14px 20px calc(28px + env(safe-area-inset-bottom, 0px)); }
 .cl-vmsg { margin: 0; font: 500 19px/27px var(--sans); color: rgba(255, 255, 255, .92); text-wrap: pretty; }
 .cl-vmsg strong { font-weight: 800; color: #fff; }
 .cl-acts { margin-top: 18px; display: grid; gap: 10px; }
@@ -616,6 +618,7 @@
   text-align: center;
   text-wrap: balance;
 }
+.cl-dp .cl-cap { min-height: 56px; }
 .cl-cap i { flex: 0 0 auto; width: 10px; height: 10px; border-radius: 50%; background: var(--ok); }
 .cl-cap-warn i { background: #e8a317; }
 .cl-dual .cl-frame { zoom: 1; flex: 0 0 auto; }
@@ -672,4 +675,4 @@
 }
 
 /* Router ustawia fokus na nagłówku ekranu: bez obrysu na ciemnych ekranach F. */
-.cl-call h1:focus, .cl-why h1:focus, .cl-lk h1:focus { outline: none; box-shadow: none; }
+.phone .cl-call h1:focus, .phone .cl-call h1:focus-visible, .phone .cl-why h1:focus, .phone .cl-why h1:focus-visible, .phone .cl-lk h1:focus, .phone .cl-lk h1:focus-visible { outline: none; box-shadow: none; }
