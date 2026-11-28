@@ -788,6 +788,9 @@ html.tech-on .tech-arrow:nth-child(6) { animation-delay: .6s; }
   50% { transform: translateX(2px); opacity: 1; }
 }
 
+/* Tryb tech: miejsce pod pływający przycisk. */
+html.tech-on .sc-page { padding-bottom: 92px; }
+
 /* ---------- Ruch ograniczony ---------- */
 @media (prefers-reduced-motion: reduce) {
   .sc-dot { display: none; }

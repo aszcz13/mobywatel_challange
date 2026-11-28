@@ -393,7 +393,7 @@
       archNode({
         kind: 'issuer', icon: 'office', step: 'Krok 1 · Urząd',
         title: 'Wydawca: ZUS lub MSWiA',
-        text: 'Urząd wystawia dokument i podpisuje go swoim kluczem. Nic zbędnego w nim nie ma.',
+        text: 'Urząd wystawia dokument i podpisuje go swoim kluczem.',
         tech: ['sdjwt']
       }) +
       vlink('podpisane atrybuty · SD-JWT', 52, 'main') +
@@ -416,7 +416,7 @@
         archNode({
           kind: 'qr', icon: 'qr', step: 'Krok 3b · QR',
           title: 'Kod QR',
-          text: 'Kontroler skanuje go swoją aplikacją. Sprawdzenie działa bez połączenia z siecią.',
+          text: 'Kontroler skanuje go swoją aplikacją, a sprawdzenie działa nawet bez sieci.',
           extra: '<span class="sc-badge-only">ISO/IEC 18013-5</span>',
           tech: ['iso']
         }) +
@@ -425,12 +425,12 @@
       archNode({
         kind: 'ctrl', icon: 'shield', step: 'Krok 4 · Kontroler',
         title: 'Kontroler widzi tylko status',
-        text: 'Wie, że bilet albo legitymacja są ważne. Nie zobaczy PESEL-u, adresu ani zdjęcia.',
+        text: 'Wie, że dokument jest ważny, a PESEL, adresu i zdjęcia nie zobaczy.',
         tech: ['sdjwt']
       });
 
     var lane = [
-      { icon: 'speaker', title: 'Mowa seniora', text: 'Mówisz, czego chcesz, a mowa zamienia się w tekst po polsku.', tech: ['stt'] },
+      { icon: 'mic', title: 'Mowa seniora', text: 'Mówisz, czego chcesz, a mowa zamienia się w tekst po polsku.', tech: ['stt'] },
       { icon: 'sparkle', title: 'Bielik 11B', text: 'Rozumie prośbę i proponuje poziomy podglądu. Działa na polskiej chmurze.', tech: ['bielik'] },
       { icon: 'doc', title: 'ELI · polskie prawo', text: 'Szuka właściwego przepisu w Dzienniku Ustaw.', tech: ['eli'] },
       { icon: 'check', title: 'PLLuM', text: 'Sprawdza, czy odpowiedź wynika z przepisu, zanim ją usłyszysz.', tech: ['pllum'] },
