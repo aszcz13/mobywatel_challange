@@ -736,10 +736,12 @@
 }
 .sc-arch-fab.on { display: inline-flex; }
 .sc-arch-fab svg { color: #8fb8ff; }
+.sc-arch-fab.has-tabs { bottom: 98px; }
 .sc-arch-fab:active { transform: scale(.96); }
 .sc-arch-fab:hover { background: #0b5fd6; }
 @media (max-width: 520px) {
   .sc-arch-fab { bottom: 18px; right: 14px; }
+  .sc-arch-fab.has-tabs { bottom: 98px; }
 }
 
 /* ---------- Tagi „Pokaż, jak to działa” (globalnie, dopracowane) ---------- */

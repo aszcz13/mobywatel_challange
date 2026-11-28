@@ -613,3 +613,11 @@
   }
   .cl-dual-note { margin-top: 10px; }
 }
+
+/* Ograniczony ruch: bez pulsowania, wirowania i wsuwania panelu. */
+@media (prefers-reduced-motion: reduce) {
+  .cl-pulse { animation: none; }
+  .cl-spin { animation: none; }
+  .cl-panel { animation: none !important; transition: none !important; }
+  .cl-blob { animation: none !important; }
+}

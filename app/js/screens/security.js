@@ -579,8 +579,12 @@
     var b = document.getElementById('scArchFab');
     if (!b) return;
     var s = MO.state.get();
-    var onArch = MO.router.current().name === 'architecture';
-    var show = !!s.tech && !onArch;
+    var name = MO.router.current().name;
+    // Tylko ekrany aplikacji; na ekranie blokady, okazaniu i połączeniach pływak zasłaniałby treść.
+    var withTabs = ['home', 'docs', 'doc-full', 'compare'].indexOf(name) !== -1;
+    var plain = ['security', 'history', 'future', 'settings'].indexOf(name) !== -1;
+    var show = !!s.tech && (withTabs || plain);
+    b.classList.toggle('has-tabs', withTabs);
     b.classList.toggle('on', show);
     b.setAttribute('tabindex', show ? '0' : '-1');
     b.setAttribute('aria-hidden', show ? 'false' : 'true');
@@ -602,7 +606,7 @@
     setLost();
   }, { kind: 'danger', hint: 'Wyłącza podgląd na ekranie blokady' });
   MO.director.button('security', 'Minęło 24 h bez odblokowania', setExpired, {
-    kind: 'ghost', hint: 'Podgląd wygasa (previewExpired)'
+    kind: 'ghost', hint: 'Podgląd znika z ekranu blokady, jakby minęła doba'
   });
   MO.director.button('security', 'Przywróć podgląd', setRestored, {
     kind: 'primary', hint: 'Włącza podgląd z powrotem'

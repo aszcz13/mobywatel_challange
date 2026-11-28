@@ -333,6 +333,10 @@
       topbar(false) +
       '<h1 class="ap-title">Dziś vs z podglądem</h1>' +
       '<p class="ap-lead">Ile trwa pokazanie prawa do ulgi kontrolerowi?</p>' +
+      '<div class="ap-actions">' +
+        '<button type="button" class="ap-btn ap-btn-primary ap-btn-xl" data-act="race" data-race-btn>' + icon('flash', 24) + 'Uruchom porównanie</button>' +
+      '</div>' +
+
 
       '<section class="ap-lane ap-lane-today" data-lane="left">' +
         '<div class="ap-lane-head"><span class="ap-lane-name">Dziś</span><span class="ap-lane-clock" data-clock>0,0 s</span></div>' +
@@ -345,10 +349,6 @@
         '<ol class="ap-steps">' + laneSteps(RIGHT) + '</ol>' +
         '<div class="ap-bar"><span class="ap-bar-fill" data-fill></span></div>' +
       '</section>' +
-
-      '<div class="ap-actions">' +
-        '<button type="button" class="ap-btn ap-btn-primary ap-btn-xl" data-act="race" data-race-btn>' + icon('flash', 24) + 'Uruchom porównanie</button>' +
-      '</div>' +
 
       '<div class="ap-verdict" data-verdict>' +
         '<div class="ap-verdict-big">2 s zamiast 14 s</div>' +

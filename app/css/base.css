@@ -514,6 +514,9 @@ svg.ico { display: block; flex: 0 0 auto; }
 }
 .legal-badge.ok { background: var(--ok-wash); color: var(--ok); }
 .legal-badge.warn { background: var(--warn-wash); color: var(--warn); }
+.legal-tech-note { margin: 0; font-size: 12px; line-height: 16px; color: var(--ink3); }
+.tech-only { display: none; }
+html.tech-on .tech-only { display: block; }
 
 /* ---------- Tagi „Pokaż, jak to działa” ---------- */
 .tech { display: none; }

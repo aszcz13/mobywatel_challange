@@ -148,9 +148,11 @@
     host.appendChild(wrap);
 
     var closed = false;
+    function onKey(e) { if (e.key === 'Escape' || e.key === 'Esc') close(); }
     function close() {
       if (closed) return;
       closed = true;
+      document.removeEventListener('keydown', onKey);
       wrap.classList.remove('on');
       setTimeout(function () {
         if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
@@ -159,6 +161,7 @@
     }
     wrap.querySelector('.sheet-scrim').addEventListener('click', close);
     wrap.querySelector('.sheet-x').addEventListener('click', close);
+    document.addEventListener('keydown', onKey);
     requestAnimationFrame(function () { requestAnimationFrame(function () { wrap.classList.add('on'); }); });
     return { el: wrap, body: body, close: close };
   }
@@ -196,7 +199,7 @@
     var L = MO.data.LEGAL[key];
     if (!L) return rawStr('');
     var badge = L.verified
-      ? '<span class="legal-badge ok">✓ Sprawdzone przez PLLuM</span>'
+      ? '<span class="legal-badge ok">✓ Zweryfikowano w Dz.U. (ELI)</span>'
       : '<span class="legal-badge warn">⚠ Upewnij się w urzędzie</span>';
     return rawStr(
       '<div class="legal" data-legal="' + esc(key) + '">' +
@@ -213,6 +216,7 @@
           '<a class="legal-link" href="' + esc(L.url) + '" target="_blank" rel="noopener noreferrer">Otwórz przepis ↗</a>' +
           badge +
         '</div>' +
+        (L.verified ? '<p class="legal-tech-note tech-only">W docelowej wersji: kontrola PLLuM</p>' : '') +
       '</div>'
     );
   }

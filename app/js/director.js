@@ -13,7 +13,7 @@
     'Kontroler: dotknięcie karty, pełny ekran „AKTYWNA ✓” z ruchomym hologramem. Gotowe w 2 sekundy, bez PIN-u.',
     'Cięcie na ustawienia: suwak przesunięty z poziomu 1 na 3, makieta obok od razu pokazuje imię, nazwisko i datę urodzenia. Potem z powrotem na 1.',
     'Próba zrzutu ekranu: pokazujemy, że zamrożony zegar zdradza zrzut.',
-    '„Zgubiłem telefon”: podgląd znika.',
+    '„Zgubiony telefon: wyłącz podgląd” i podgląd znika.',
     'Porównanie z benchmarkiem: tam do każdego dokumentu trzeba przejść przez Face ID i menu, tutaj wystarczy jeden rzut oka.'
   ];
 
