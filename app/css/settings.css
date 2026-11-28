@@ -572,15 +572,15 @@
   display: inline-flex;
   align-items: center;
   min-height: 32px;
-  padding: 6px 12px;
-  border-radius: 999px;
+  padding: 7px 12px;
+  border-radius: 14px;
   font-size: 16px;
   line-height: 20px;
   font-weight: 700;
   background: #eef0f5;
   color: var(--ink2);
   text-align: right;
-  max-width: 68%;
+  max-width: 64%;
 }
 .st-prop-val.l1 { background: var(--blue-wash); color: var(--blue); }
 .st-prop-val.l2 { background: var(--ok-wash); color: var(--ok); }
