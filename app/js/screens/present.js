@@ -87,7 +87,7 @@
       }
       paths += '<path d="' + pts.join('') + '"/>';
     }
-    guilCache = '<svg viewBox="-100 -100 200 200" aria-hidden="true" focusable="false"><g fill="none" stroke="#fff" stroke-width=".55" stroke-opacity=".7">' +
+    guilCache = '<svg viewBox="-100 -100 200 200" aria-hidden="true" focusable="false"><g fill="none" stroke="#fff" stroke-width=".4" stroke-opacity=".5">' +
       paths + '</g></svg>';
     return guilCache;
   }

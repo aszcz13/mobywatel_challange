@@ -620,6 +620,15 @@
   function initFromUrl() {
     var p = {};
     try { p = MO.state.params() || {}; } catch (e) { p = {}; }
+    // main.js przekazuje do ekranu startowego tylko „doc”, więc werdykt z URL obsługujemy tutaj.
+    if (p.ekran === 'call' && p.verdict) {
+      var key = verdictKey({ verdict: p.verdict });
+      setTimeout(function () {
+        if (MO.router.current().name === 'call') {
+          MO.router.go('call', { verdict: key }, { transition: 'none', replace: true });
+        }
+      }, 40);
+    }
     if (p.demo === 'dual') setTimeout(openDual, 120);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initFromUrl);
