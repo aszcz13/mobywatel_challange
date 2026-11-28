@@ -275,7 +275,7 @@
     });
 
     // Nawigacja
-    section('nav', 'Skróty do ekranów', 90);
+    section('nav', 'Skróty do ekranów', 60);
     var go = function (name) {
       return function () { MO.router.go(name, {}, { transition: 'up' }); };
     };

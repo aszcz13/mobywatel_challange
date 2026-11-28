@@ -646,7 +646,7 @@
   /* ---------- Panel reżysera ---------- */
 
   if (MO.director && MO.director.section) {
-    MO.director.section('present', 'Zrzut ekranu', 40);
+    MO.director.section('present', 'Zrzut ekranu', 30);
     MO.director.button('present', 'Symuluj zrzut ekranu', simulateShot, {
       kind: 'primary',
       hint: 'Pokazuje, że zrzut ekranu zamraża czas. Otwiera kartę, jeśli nie jest otwarta.'

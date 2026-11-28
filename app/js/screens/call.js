@@ -599,9 +599,9 @@
   }
 
   try {
-    MO.director.section('calls', 'Połączenia', 40);
+    MO.director.section('calls', 'Zgłoszenie 2: Kto do mnie dzwoni?', 70);
     MO.director.button('calls', 'Dzwoni ZUS (prawdziwy)', function () { showCall('green'); },
-      { kind: 'primary', hint: 'Zielony: rozmowa zarejestrowana w urzędzie.' });
+      { hint:'Zielony: rozmowa zarejestrowana w urzędzie.' });
     MO.director.button('calls', 'Dzwoni oszust (spoofing)', function () { showCall('red'); },
       { kind: 'danger', hint: 'Czerwony: numer z bazy DNO podaje się za urząd.' });
     MO.director.button('calls', 'Prawdziwy numer, rozmowa niezgłoszona', function () { showCall('yellow'); },

@@ -357,7 +357,7 @@
 
   /* ---------- Panel reżysera: kontekst (E5) ---------- */
   if (MO.director && MO.director.section && MO.director.select) {
-    MO.director.section('context', 'Kontekst (E5)', 40);
+    MO.director.section('context', 'Gdzie jesteś (podgląd kontekstowy)', 40);
     var ctxOptions = Object.keys(MO.data.CONTEXTS).map(function (k) {
       return { value: k, label: MO.data.CONTEXTS[k] };
     });
