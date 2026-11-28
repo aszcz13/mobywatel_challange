@@ -11,7 +11,7 @@
   var DEMO_SCENARIO = [
     'Telefon zablokowany, a na ekranie „Legitymacja emeryta: aktywna ✓”. Halina wsiada do autobusu.',
     'Kontroler: dotknięcie karty, pełny ekran „AKTYWNA ✓” z ruchomym hologramem. Gotowe w 2 sekundy, bez PIN-u.',
-    'Cięcie na ustawienia: suwak przesunięty z poziomu 1 na 3, makieta obok od razu pokazuje imię, nazwisko i datę urodzenia. Potem z powrotem na 1.',
+    'Przejście do ustawień: poziom 1 zmieniony na 3, makieta obok od razu pokazuje imię, nazwisko i datę urodzenia. Potem z powrotem na 1.',
     'Próba zrzutu ekranu: pokazujemy, że zamrożony zegar zdradza zrzut.',
     '„Zgubiony telefon: wyłącz podgląd” i podgląd znika.',
     'Porównanie z benchmarkiem: tam do każdego dokumentu trzeba przejść przez Face ID i menu, tutaj wystarczy jeden rzut oka.'
@@ -42,7 +42,7 @@
       '<header class="dr-head">' +
         '<div class="dr-kicker">Narzędzie prezentacji</div>' +
         '<h2 class="dr-title">Panel reżysera</h2>' +
-        '<p class="dr-sub">Tylko do pokazu — nie jest częścią aplikacji</p>' +
+        '<p class="dr-sub">Tylko do pokazu, nie jest częścią aplikacji</p>' +
       '</header>' +
       '<div class="dr-sections" id="drSections"></div>' +
       '<details class="dr-scenario">' +
@@ -235,6 +235,23 @@
 
   /* ---------- Sekcje scaffoldu ---------- */
   function scaffoldSections() {
+    // Scena demo: trzy główne skróty na górze panelu (poza nimi reszta sekcji).
+    section('demo', 'Scena demo', 5);
+    var scene = el('div', 'dr-scene');
+    [
+      { n: '1', label: 'Blokada', fn: function () { MO.router.go('lock', {}, { transition: 'fade', replace: true }); } },
+      { n: '2', label: 'Okazanie', fn: function () { MO.router.go('present', { doc: 'emeryt' }, { transition: 'up' }); } },
+      { n: '3', label: 'Ustawienia', fn: function () { MO.router.go('settings', {}, { transition: 'up' }); } }
+    ].forEach(function (s) {
+      var b = el('button', 'dr-btn dr-btn-ghost');
+      b.type = 'button';
+      b.innerHTML = '<span class="dr-scene-num" aria-hidden="true">' + s.n + '</span>' + MO.ui.esc(s.label);
+      b.setAttribute('aria-label', s.n + '. ' + s.label);
+      b.addEventListener('click', safe(s.fn));
+      scene.appendChild(b);
+    });
+    listOf('demo').appendChild(scene);
+
     // Persona
     section('persona', 'Persona', 10);
     var pers = MO.data.PERSONAS;
@@ -275,11 +292,10 @@
     });
 
     // Nawigacja
-    section('nav', 'Skróty do ekranów', 60);
+    section('nav', 'Skróty do ekranów', 15);
     var go = function (name) {
       return function () { MO.router.go(name, {}, { transition: 'up' }); };
     };
-    button('nav', 'Ekran blokady', function () { MO.router.go('lock', {}, { transition: 'fade', replace: true }); });
     button('nav', 'Ustawienia podglądu', go('settings'));
     button('nav', 'Zabezpieczenia', go('security'));
     button('nav', 'Architektura', go('architecture'));

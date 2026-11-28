@@ -104,12 +104,15 @@
     var o = opts || {};
     var kind = o.kind || 'info';
     var ms = typeof o.ms === 'number' ? o.ms : 2600;
+    // Dłuższe treści (np. potwierdzenie zgłoszenia) muszą zdążyć się przeczytać.
+    if (String(text == null ? '' : text).length > 40) ms = Math.max(ms, 3200);
     var host = overlay();
     if (!host) return function () {};
     var el = document.createElement('div');
     el.className = 'toast toast-' + kind;
     el.setAttribute('role', 'status');
-    el.innerHTML = '<span class="toast-ico">' + icon(kind === 'warn' ? 'alert' : kind === 'ok' ? 'check' : 'info', 16) + '</span>' +
+    el.setAttribute('aria-live', 'polite');
+    el.innerHTML = '<span class="toast-ico">' + icon(kind === 'warn' ? 'alert' : kind === 'ok' ? 'check' : 'info', 20) + '</span>' +
       '<span class="toast-txt">' + esc(text) + '</span>';
     host.appendChild(el);
     var closed = false;
@@ -125,18 +128,38 @@
     return close;
   }
 
-  /* ---------- Sheet ---------- */
+  /* ---------- Sheet (role=dialog, aria-modal, Esc, pułapka fokusu, powrót fokusu) ---------- */
+  var sheetSeq = 0;
+  var openSheets = 0;
+  var FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+  function screenEl() { return document.getElementById('screen'); }
+  function setBackgroundInert(on) {
+    var scr = screenEl();
+    if (!scr) return;
+    if (on) scr.setAttribute('inert', '');
+    else scr.removeAttribute('inert');
+  }
+  function visibleFocusables(root) {
+    return Array.prototype.filter.call(root.querySelectorAll(FOCUSABLE), function (n) {
+      return n.offsetParent !== null || n.getClientRects().length > 0;
+    });
+  }
+
   function sheet(html, opts) {
     var o = opts || {};
     var host = overlay();
+    var returnFocus = document.activeElement;
+    var id = 'moSheetT' + (++sheetSeq);
     var wrap = document.createElement('div');
     wrap.className = 'sheet-wrap';
     wrap.innerHTML =
       '<div class="sheet-scrim"></div>' +
-      '<div class="sheet" role="dialog" aria-modal="true"' + (o.title ? ' aria-label="' + esc(o.title) + '"' : '') + '>' +
+      '<div class="sheet" role="dialog" aria-modal="true" tabindex="-1"' +
+        (o.title ? ' aria-labelledby="' + id + '"' : '') + '>' +
         '<div class="sheet-grab" aria-hidden="true"></div>' +
-        '<div class="sheet-head">' +
-          '<h2 class="sheet-title">' + esc(o.title || '') + '</h2>' +
+        '<div class="sheet-head' + (o.title ? '' : ' is-empty') + '">' +
+          '<h2 class="sheet-title" id="' + id + '">' + esc(o.title || '') + '</h2>' +
           '<button type="button" class="sheet-x" aria-label="Zamknij">' + icon('close', 18) + '</button>' +
         '</div>' +
         '<div class="sheet-body"></div>' +
@@ -144,16 +167,36 @@
     var body = wrap.querySelector('.sheet-body');
     if (typeof html === 'string') body.innerHTML = html;
     else if (html && html.nodeType === 1) body.appendChild(html);
-    if (!o.title) wrap.querySelector('.sheet-head').style.display = 'none';
     host.appendChild(wrap);
 
+    openSheets++;
+    setBackgroundInert(true);
+
     var closed = false;
-    function onKey(e) { if (e.key === 'Escape' || e.key === 'Esc') close(); }
+    var panel = wrap.querySelector('.sheet');
+
+    function onKey(e) {
+      if (e.key === 'Escape' || e.key === 'Esc') { e.preventDefault(); close(); return; }
+      if (e.key !== 'Tab') return;
+      // Prosta pułapka fokusu: Tab zawija się wewnątrz arkusza.
+      var items = visibleFocusables(panel);
+      if (!items.length) { e.preventDefault(); panel.focus(); return; }
+      var first = items[0], last = items[items.length - 1];
+      var active = document.activeElement;
+      if (e.shiftKey && (active === first || !panel.contains(active))) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && (active === last || !panel.contains(active))) { e.preventDefault(); first.focus(); }
+    }
+
     function close() {
       if (closed) return;
       closed = true;
-      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('keydown', onKey, true);
       wrap.classList.remove('on');
+      openSheets = Math.max(0, openSheets - 1);
+      if (openSheets === 0) setBackgroundInert(false);
+      if (returnFocus && typeof returnFocus.focus === 'function' && document.body.contains(returnFocus)) {
+        try { returnFocus.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+      }
       setTimeout(function () {
         if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
         if (typeof o.onClose === 'function') { try { o.onClose(); } catch (e) { console.error(e); } }
@@ -161,8 +204,15 @@
     }
     wrap.querySelector('.sheet-scrim').addEventListener('click', close);
     wrap.querySelector('.sheet-x').addEventListener('click', close);
-    document.addEventListener('keydown', onKey);
-    requestAnimationFrame(function () { requestAnimationFrame(function () { wrap.classList.add('on'); }); });
+    document.addEventListener('keydown', onKey, true);
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        wrap.classList.add('on');
+        // Fokus na samym arkuszu (role=dialog, bez obrysu): Tab wchodzi w treść.
+        // Fokus od razu na przycisku dawał czerwony obrys tuż po otwarciu, jak błąd.
+        try { panel.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+      });
+    });
     return { el: wrap, body: body, close: close };
   }
 
@@ -184,13 +234,13 @@
       host.appendChild(el);
       var fast = reduced();
       requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add('on'); }); });
-      setTimeout(function () { el.classList.add('done'); }, fast ? 5 : 900);
+      setTimeout(function () { el.classList.add('done'); }, fast ? 5 : 560);
       setTimeout(function () {
         el.classList.remove('on');
         setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 200);
         try { MO.state.set({ unlocked: true }); } catch (e) { console.error(e); }
         resolve(true);
-      }, fast ? 10 : 1450);
+      }, fast ? 10 : 900);
     });
   }
 
@@ -228,7 +278,8 @@
     var parts = list.map(function (k) {
       return '<span class="tech-pill" title="' + esc(MO.data.TECH[k]) + '">' + esc(MO.data.TECH[k]) + '</span>';
     });
-    return rawStr('<div class="tech" aria-hidden="false">' + parts.join('<span class="tech-arrow" aria-hidden="true">→</span>') + '</div>');
+    return rawStr('<div class="tech" aria-hidden="false"><span class="tech-label">Technologia</span>' +
+      parts.join('<span class="tech-arrow" aria-hidden="true">→</span>') + '</div>');
   }
 
   /* ---------- Mowa ---------- */

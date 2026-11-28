@@ -6,17 +6,17 @@
   MO.data = {};
 
   MO.data.LEVELS = [
-    { id: 0, name: 'Ukryty',          short: 'Nic',    desc: 'Dokument nie pojawia się na ekranie blokady.' },
-    { id: 1, name: 'Tylko status',    short: 'Status', desc: 'Ważność i uprawnienie, bez danych osobowych.' },
-    { id: 2, name: 'Status + imię',   short: 'Imię',   desc: 'Dodatkowo imię i inicjał nazwiska.' },
-    { id: 3, name: 'Podstawowe dane', short: 'Dane',   desc: 'Imię, nazwisko i data urodzenia.' }
+    { id: 0, name: 'Ukryty',          short: 'Ukryty', desc: 'Dokument nie pojawia się na ekranie blokady.' },
+    { id: 1, name: 'Sam status',       short: 'Sam status', desc: 'Ważność i uprawnienie, bez danych osobowych.' },
+    { id: 2, name: 'Status i imię',    short: 'Status i imię', desc: 'Dodatkowo imię i inicjał nazwiska.' },
+    { id: 3, name: 'Status i dane',    short: 'Status i dane', desc: 'Imię, nazwisko i data urodzenia.' }
   ];
 
   MO.data.NEVER = ['PESEL', 'numer dokumentu', 'adres', 'zdjęcie w pełnej rozdzielczości'];
 
   MO.data.PERSONAS = {
     halina: {
-      id: 'halina', imie: 'Halina', nazwisko: 'Nowak', wiek: 76, miasto: 'Siedlce',
+      id: 'halina', imie: 'Halina', wolacz: 'Halino', nazwisko: 'Nowak', wiek: 76, miasto: 'Siedlce',
       opis: 'Siedlce, 76 lat, emerytka. Wnuk Kuba jest osobą zaufaną.',
       photo: 'assets/foto-halina.svg', simpleMode: true,
       trusted: { imie: 'Kuba', rel: 'wnuk' },
@@ -26,7 +26,7 @@
           theme: 'dowod', img: 'assets/card-mdowod.png',
           status: 'Ważny', statusOk: true,
           claim: 'Potwierdza tożsamość i obywatelstwo',
-          attrs: ['Pełnoletnia ✓'], validTo: '14.03.2031',
+          attrs: ['Pełnoletność ✓'], validTo: '14.03.2031',
           l2: { name: 'Halina N.' },
           l3: { name: 'Halina Nowak', born: '14.03.1950' },
           full: { rows: [
@@ -45,7 +45,7 @@
           theme: 'emeryt', img: 'assets/card-legitymacja-bez.png',
           status: 'Aktywna', statusOk: true,
           claim: 'Uprawnia do ulg w komunikacji',
-          attrs: ['Emeryt ✓', 'Ulga 50%'], validTo: 'bezterminowo',
+          attrs: ['Status emeryta ✓', 'Ulga 50%'], validTo: 'bezterminowo',
           l2: { name: 'Halina N.' },
           l3: { name: 'Halina Nowak', born: '14.03.1950' },
           full: { rows: [
@@ -80,7 +80,7 @@
       ]
     },
     kacper: {
-      id: 'kacper', imie: 'Kacper', nazwisko: 'Zieliński', wiek: 20, miasto: 'Gdańsk',
+      id: 'kacper', imie: 'Kacper', wolacz: 'Kacprze', nazwisko: 'Zieliński', wiek: 20, miasto: 'Gdańsk',
       opis: 'Gdańsk, 20 lat, student.',
       photo: 'assets/foto-kacper.jpg', simpleMode: false,
       docs: [
@@ -89,7 +89,7 @@
           theme: 'dowod', img: 'assets/card-mdowod.png',
           status: 'Ważny', statusOk: true,
           claim: 'Potwierdza tożsamość i obywatelstwo',
-          attrs: ['Pełnoletni ✓'], validTo: '08.11.2032',
+          attrs: ['Pełnoletność ✓'], validTo: '08.11.2032',
           l2: { name: 'Kacper Z.' },
           l3: { name: 'Kacper Zieliński', born: '09.07.2006' },
           full: { rows: [
@@ -108,7 +108,7 @@
           theme: 'student', img: null,
           status: 'Ważna', statusOk: true,
           claim: 'Uprawnia do ulgi studenckiej 51% w komunikacji',
-          attrs: ['Student ✓', 'Ulga 51%'], validTo: '31.03.2027',
+          attrs: ['Status studenta ✓', 'Ulga 51%'], validTo: '31.03.2027',
           l2: { name: 'Kacper Z.' },
           l3: { name: 'Kacper Zieliński', born: '09.07.2006' },
           full: { rows: [

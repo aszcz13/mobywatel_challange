@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="Okaż, nie pokaż — koncepcja konkursowa na mObywatel Challenge: podgląd statusu dokumentów bez odblokowania telefonu. Dane fikcyjne.">
   <meta name="theme-color" content="#111216">
-  <title>mObywatel · Okaż, nie pokaż</title>
+  <title>Okaż, nie pokaż · mObywatel Challenge</title>
   <meta property="og:type" content="website">
   <meta property="og:locale" content="pl_PL">
-  <meta property="og:title" content="mObywatel · Okaż, nie pokaż">
+  <meta property="og:title" content="Okaż, nie pokaż · mObywatel Challenge">
   <meta property="og:description" content="Podgląd statusu dokumentu na ekranie blokady, bez PESEL-u, numeru dokumentu i adresu. Koncepcja konkursowa mObywatel Challenge.">
   <meta property="og:image" content="assets/logo-mobywatel.png">
   <meta name="twitter:card" content="summary">
@@ -25,17 +25,18 @@
   <link rel="stylesheet" href="css/call.css">
 </head>
 <body>
+ <a class="skip-link" href="#screen">Przejdź do treści</a>
  <div class="stage">
   <div class="phone" id="phone">
     <div class="island" aria-hidden="true"></div>
     <div class="status" id="status" aria-hidden="false">
-      <span class="status-time" id="sbClock" title="Zegar">--:--</span>
+      <span class="status-time" id="sbClock">--:--</span>
       <span class="status-icons" aria-hidden="true">
         <span class="sig"><svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="currentColor"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="currentColor"/><rect x="10" y="3" width="3" height="9" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor"/></svg></span>
         <span class="bat"></span>
       </span>
     </div>
-    <main id="screen" class="screen"></main>
+    <main id="screen" class="screen" aria-live="off" tabindex="-1"></main>
     <div id="overlay"></div>
     <div class="homebar" aria-hidden="true"></div>
   </div>

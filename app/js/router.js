@@ -152,7 +152,19 @@
     built.el.scrollTop = 0;
     cur = { name: name, params: p, el: built.el, cleanup: built.cleanup };
     if (phoneEl()) phoneEl().dataset.ready = '1';
+    focusHeading(built.el);
     try { MO.state.emit('router:go', { name: name, params: p }); } catch (e) { /* ignore */ }
+  }
+
+  /* Fokus na nagłówek (h1) nowego ekranu: czytniki ogłaszają tytuł, a klawiatura startuje od góry.
+     preventScroll, bo fokus nie może przewijać animowanego ekranu. */
+  function focusHeading(el) {
+    try {
+      var h = el && (el.querySelector('h1') || el.querySelector('.hdr-bar-title'));
+      if (!h) return;
+      if (!h.hasAttribute('tabindex')) h.setAttribute('tabindex', '-1');
+      h.focus({ preventScroll: true });
+    } catch (e) { /* fokus jest ulepszeniem, nie warunkiem działania */ }
   }
 
   function back() {

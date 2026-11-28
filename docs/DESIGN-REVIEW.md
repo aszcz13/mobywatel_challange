@@ -342,3 +342,137 @@ Kontrast (spot-check): `--ink2 #5f6270` na `#fff` 6,1:1 OK; `--ink3 #8b8e9a` na 
 7. Wszystkie P1 i P2 w pozostałym czasie.
 
 **Test akceptacyjny przed jury (5 min):** (1) 60-sekundowy scenariusz z panelu reżysera przechodzi bez przewijania w poziomie i bez ucinania treści pod paskiem domowym; (2) każdy ekran wewnętrzny ma ten sam przycisk wstecz 44px; (3) żaden tekst poniżej 13px poza `<code>` w trybie tech; (4) `prefers-reduced-motion` nie zostawia ruchomych elementów; (5) 375x812: brak ramki, wszystkie przyciski w zasięgu kciuka (dolne 60% ekranu), panel reżysera dostępny z potrójnego tapnięcia; (6) widok dwóch telefonów ma poprawne etykiety (C4).
+
+---
+
+## 11. BASE — wdrożone komponenty
+
+Stan po grupie BASE. Klasy są w `app/css/base.css` (komentarz nagłówkowy zawiera te same snippety). Grupy używają tych klas i nie tworzą własnych odpowiedników. Wyjątki są wymienione w 11.13.
+
+### 11.1 Nagłówek ekranu wewnętrznego (`.hdr`)
+
+Jasny (Ustawienia, Zabezpieczenia, Historia, Architektura, Przyszłość):
+
+```html
+<header class="hdr">
+  <button type="button" class="hdr-back" aria-label="Wstecz" onclick="MO.router.back()">${MO.ui.icon('back', 24)}</button>
+  <p class="hdr-eyebrow">Ustawienia bezpieczeństwa</p>   <!-- opcjonalnie -->
+  <h1 class="hdr-title">Zabezpieczenia</h1>
+  <p class="hdr-lead">Krótki opis, najwyżej dwie linie.</p>  <!-- opcjonalnie -->
+</header>
+```
+
+- `.hdr` ma wbudowany padding `56px 20px 0`. Ma być pierwszym elementem ekranu, bez własnego paddingu nad nim.
+- Ciemny wariant (call-why, lockdown): `<header class="hdr hdr--dark">`. Przycisk jest szklany, tekst biały.
+- Router ustawia fokus na `h1` po każdym `MO.router.go` (patrz 11.10).
+
+Pasek szczegółu (tytuł w pasku, bez h1, np. Dokument):
+
+```html
+<header class="hdr-bar">
+  <button type="button" class="hdr-back" aria-label="Wstecz" onclick="MO.router.back()">${MO.ui.icon('back', 24)}</button>
+  <p class="hdr-bar-title">Dokument</p>
+  <div class="hdr-bar-end"><!-- opcjonalnie: przyciski 44 px --></div>
+</header>
+```
+
+Dolny margines ekranu wewnętrznego: `padding-bottom: 48px` (pasek domowy zasłania resztę).
+
+### 11.2 Typografia (klasy = tokeny)
+
+| Klasa | Rozmiar / line / waga | Użycie |
+|---|---|---|
+| `.t-hero` | 44/48/800, -.02em, tabular-nums | AKTYWNA, zegar okazania |
+| `.t-h1` | 30/34/800 | tytuł ekranu (w `.hdr-title` już jest) |
+| `.t-h2` | 22/28/700 | tytuł karty, arkusza |
+| `.t-h3` | 18/24/700 | wiersz główny listy |
+| `.t-body` | 16/24/500 | treść |
+| `.t-body-s` | 14/20/500, kolor `--ink2` | opis wtórny (nigdy niżej) |
+| `.t-cap` | 13/18/600 | etykieta, pigułka, eyebrow |
+| `.t-mono` | 12/16 mono | wyłącznie kody i numery w trybie technicznym |
+| `.t-num` | tabular-nums | liczniki, zegary |
+
+W CSS: `font: var(--t-h2); letter-spacing: var(--t-h2-ls);`. Najmniejszy rozmiar treści to 13 px.
+
+### 11.3 Przyciski (min. 44 px zawsze)
+
+| Klasa | Wysokość | Użycie |
+|---|---|---|
+| `.btn .btn-primary` | 56 | jedna akcja główna na ekran, czerwona |
+| `.btn .btn-secondary` | 56 | obok primary (`.btn-ghost` to alias) |
+| `.btn .btn-destructive` | 56 | akcja destrukcyjna (`.btn-danger` to alias) |
+| `.btn .btn-compact .btn-secondary` | 48 | przyciski w kartach |
+| `.btn .btn-link` | 44 | link podkreślony, 16/600 |
+
+`.btn-block` daje pełną szerokość. Naciśnięcie: `scale(.97)`, globalnie.
+
+### 11.4 Karta i pigułka
+
+```html
+<div class="card card-press">…</div>          <!-- biała, --r-card 24, --sh-1, padding 16/20 -->
+<span class="pill pill--ok">Aktywna</span>    <!-- 13/600, pill -->
+```
+
+Modyfikatory pigułki: `pill--ok`, `pill--warn`, `pill--red`, `pill--neutral`, `pill--dark` (na ciemnym tle, obrys).
+
+### 11.5 Arkusz (bottom sheet)
+
+```js
+var s = MO.ui.sheet(html | node | null, { title: 'Wyłączyć podgląd?', onClose: fn });
+// s.el, s.body (węzeł treści), s.close()
+```
+
+- `role="dialog"`, `aria-modal`, `aria-labelledby` na tytule.
+- Esc zamyka, Tab zawija się w obrębie arkusza, po zamknięciu fokus wraca na element, który otworzył arkusz.
+- Dopóki arkusz jest otwarty, `#screen` ma atrybut `inert`.
+- Fokus przy otwarciu trafia na sam arkusz (bez obrysu), a Tab wchodzi w treść. Decyzja odchodzi od "pierwszy przycisk": czerwony obrys tuż po otwarciu wyglądał jak błąd.
+- Układ akcji: potwierdzenie `.btn-primary` 56 px, anulowanie `.btn-secondary` 56 px, zamknięcie X 44 px.
+
+### 11.6 Toast
+
+`MO.ui.toast(text, {kind:'ok'|'warn'|'info', ms})`. Każdy toast ma `role="status" aria-live="polite"`. Treści dłuższe niż 40 znaków wiszą co najmniej 3200 ms. `kind:'ok'` ma pasek 3 px `#5fd38a`. Pozycja: 56 px od góry.
+
+### 11.7 Podstawa prawna
+
+`MO.ui.legalCard(key)` zwraca `.legal` (biała karta, promień 20). Odznaka `.legal-badge.ok` to 13/600 na `--ok-wash`. Link `.legal-link` ma 44 px wysokości. Markup się nie zmienił, zmienił się tylko wygląd.
+
+### 11.8 Tryb techniczny (pigułki)
+
+`MO.ui.techTag([...])` zwraca `<div class="tech"><span class="tech-label">Technologia</span><span class="tech-pill">…</span><span class="tech-arrow">→</span>…</div>`. Pigułka: biała, 13/600, obrys `rgba(11,95,214,.25)`, cień `--sh-1`. Strzałka `--blue`. Widoczne tylko przy `html.tech-on`. Techniczne wartości (np. `SD-JWT`) mogą być w `<code>` (mono 12).
+
+UWAGA dla grupy SECURITY: `security.css` (ok. linii 555 i 748 do 800) nadal przestawia `.tech-pill` i `.tech-arrow` na ciemny monospace. Te reguły trzeba usunąć, żeby obowiązywał wzorzec z BASE.
+
+### 11.9 Tokeny (`:root`)
+
+- Kolory: `--ok #1f7a3a` (zmienione z `#2e7d32`), `--ok-on-dark #6ee7a0`, `--warn #8a5200` (zmienione), `--red-deep #8f0f2c`, `--neutral-wash #e9ebf1`.
+- Ciemne tła: `--on-dark #fff`, `--on-dark-2 rgba(255,255,255,.82)`, `--on-dark-pill rgba(255,255,255,.16)`, `--on-dark-line rgba(255,255,255,.28)`.
+- Odstępy: `--s-1` do `--s-10` (4 px, siatka), `--gutter 20px`.
+- Promienie: `--r-xs 8`, `--r-sm 12`, `--r-btn 16`, `--r-card 24`, `--r-sheet 28px 28px 0 0`, `--r-pill 999`.
+- Cienie: `--sh-1`, `--sh-2`, `--sh-3`, `--sh-red`. `--shadow-soft` wskazuje na `--sh-1`.
+- Ruch: `--ease`, `--ease-spring` (tylko pojawienie statusu), `--d-micro 120ms`, `--d-std 240ms`, `--d-screen 320ms`, `--d-hero 600ms`. Redukcja ruchu działa globalnie.
+
+### 11.10 Pasek domowy, fokus, dostępność
+
+- `.homebar`: `rgba(17,18,22,.85)` na jasnych ekranach, `rgba(255,255,255,.9)` na ciemnych.
+- Pod paskiem działa warstwa `.phone::after` (zanik 34 px w kolorze tła). Jest ukryta na `lock`, `present*`, `call*`, `lockdown`, `kuba` oraz na każdym ekranie `layer:"os"`.
+- Fokus na ciemnych ekranach: czerwone halo z białym obrysem. Działa dla `data-layer="os"`, `data-screen="lock"` i `data-screen^="present"`.
+- Router ustawia fokus na `h1` nowego ekranu (`tabindex=-1`, bez obrysu). Gdy brak h1, używa `.hdr-bar-title`. Nie dotyczy `MO.router.rerender()`.
+- Skip-link `<a class="skip-link" href="#screen">` jest na początku `body`. `<main id="screen" aria-live="off" tabindex="-1">`.
+
+### 11.11 Panel reżysera (`MO.director`)
+
+Kolejność sekcji: `demo` (order 5, "Scena demo": trzy przyciski 1 Blokada, 2 Okazanie, 3 Ustawienia), `persona` (10), `nav` (15, "Skróty do ekranów", bez "Ekran blokady", bo jest w scenie), `show` (20), reszta wg własnego `order`. API bez zmian: `MO.director.section/button/toggle/select`. Przyciski `MO.director.button` mają 48 px. Na desktopie panel jest półprzezroczysty z rozmyciem, a dolna krawędź zanika.
+
+### 11.12 Dane (`js/data.js`)
+
+- `MO.data.PERSONAS[id].wolacz`: `'Halino'`, `'Kacprze'`. Użycie: `Dzień dobry, ${p.wolacz}.`
+- `MO.data.LEVELS`: etykiety `name` i `short` to teraz: Ukryty / Sam status / Status i imię / Status i dane. Grupa SETTINGS używa `name` (lista-radio z `desc`). Nikt jeszcze nie czyta `LEVELS`.
+- Atrybuty pigułek: "Pełnoletność ✓" (Halina i Kacper, dowód), "Status emeryta ✓" (Halina), "Status studenta ✓" (Kacper). Były "Pełnoletnia ✓", "Emeryt ✓", "Pełnoletni ✓", "Student ✓". Ekrany renderują z danych, więc zmiana jest automatyczna.
+
+### 11.13 Zmiany zachowania i odstępstwa od specyfikacji
+
+- `MO.ui.faceId`: skan 560 ms, potem ✓, zniknięcie po 900 ms (było 1450 ms, A7).
+- `MO.ui.sheet`: fokus na arkuszu, nie na pierwszym przycisku (patrz 11.5). `inert` na `#screen` podczas otwarcia.
+- `MO.ui.toast`: minimum 3200 ms dla treści powyżej 40 znaków.
+- `index.html`: tytuł karty "Okaż, nie pokaż · mObywatel Challenge". Usunięty `title` z `#sbClock`.
+- Pozostałe ekrany (SETTINGS, SECURITY, APP, CALL, LOCK, PRESENT) nie są jeszcze przepięte na `.hdr`, `.btn-*` ani `.legal`. Przepinają je ich grupy.
