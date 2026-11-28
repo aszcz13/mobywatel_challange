@@ -125,7 +125,7 @@
   height: 100%;
   display: flex;
   flex-direction: column;
-  padding: 60px 22px 30px;
+  padding: 60px 22px 36px;
   box-sizing: border-box;
 }
 .pr-top {
@@ -195,7 +195,7 @@
 }
 .pr-status {
   margin-top: 6px;
-  font: 800 clamp(48px, 14vw, 64px)/1 var(--sans);
+  font: 800 clamp(44px, 14vw, 56px)/1 var(--sans);
   letter-spacing: -.035em;
   white-space: nowrap;
   text-shadow: 0 2px 22px rgba(0, 0, 0, .18);

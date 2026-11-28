@@ -152,8 +152,8 @@
       url: 'https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU20230001234', verified: true
     },
     rodo: {
-      title: 'RODO — minimalizacja danych', cite: 'Rozporządzenie (UE) 2016/679', art: 'art. 5 ust. 1 lit. c',
-      why: 'Pokazujesz tylko te dane, które są potrzebne do celu — nic więcej.',
+      title: 'RODO: minimalizacja danych', cite: 'Rozporządzenie (UE) 2016/679', art: 'art. 5 ust. 1 lit. c',
+      why: 'Pokazujesz tylko te dane, które są potrzebne do celu, nic więcej.',
       url: 'https://eur-lex.europa.eu/eli/reg/2016/679/oj', verified: true
     },
     eudi: {
@@ -179,10 +179,10 @@
     widget: 'Widżet systemowy (WidgetKit / Glance)',
     iso: 'Weryfikacja offline ISO/IEC 18013-5',
     bielik: 'Bielik 11B (CloudFerro)',
-    pllum: 'PLLuM — kontrola zgodności z przepisem',
+    pllum: 'PLLuM: kontrola zgodności z przepisem',
     eli: 'API ELI Sejmu / MCP polskie-prawo',
-    eleven: 'ElevenLabs — polski głos',
-    stt: 'ElevenLabs Scribe — mowa na tekst',
+    eleven: 'ElevenLabs: polski głos',
+    stt: 'ElevenLabs Scribe: mowa na tekst',
     dno: 'Baza DNO w UKE',
     register: 'Rejestr połączeń urzędów',
     blik: 'BLIK / ePłatności'
@@ -203,7 +203,7 @@
       { ts: '2026-11-26T08:14:00', who: 'Kontrola biletów ZTM Siedlce', doc: 'emeryt', what: 'status', how: 'qr' },
       { ts: '2026-11-21T10:42:00', who: 'Apteka „Pod Lipami”, Siedlce', doc: 'dowod', what: 'status', how: 'podglad' },
       { ts: '2026-11-21T10:40:00', who: 'Apteka „Pod Lipami”, Siedlce', doc: 'emeryt', what: 'status', how: 'podglad' },
-      { ts: '2026-11-14T16:05:00', who: 'Urząd Miasta Siedlce — Wydział Ewidencji', doc: 'dowod', what: 'status', how: 'qr' }
+      { ts: '2026-11-14T16:05:00', who: 'Urząd Miasta Siedlce, Wydział Ewidencji', doc: 'dowod', what: 'status', how: 'qr' }
     ],
     kacper: [
       { ts: '2026-11-25T07:52:00', who: 'Kontrola biletów KM Gdańsk', doc: 'student', what: 'status', how: 'qr' },

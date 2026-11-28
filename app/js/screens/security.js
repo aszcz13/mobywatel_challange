@@ -150,16 +150,9 @@
     }
 
     // Akcja nadrzędna: karta „zgubiony telefon” jest pierwsza i wyróżniona.
+    // Po wyłączeniu akcję przejmuje baner „Podgląd jest wyłączony” powyżej (bez duplikatu).
     var lostCard = off
-      ? '<section class="sc-card sc-lost sc-lost-done" aria-labelledby="scLostT">' +
-          '<div class="sc-row">' +
-            '<span class="sc-ico sc-ico-ok">' + icon('check', 22) + '</span>' +
-            '<div class="sc-row-body">' +
-              '<h2 class="sc-h" id="scLostT">Podgląd jest wyłączony</h2>' +
-              '<p class="sc-p">Ekran blokady nie pokazuje dokumentów. Wróć do podglądu, gdy odblokujesz telefon.</p>' +
-            '</div>' +
-          '</div>' +
-        '</section>'
+      ? ''
       : '<section class="sc-card sc-lost" aria-labelledby="scLostT">' +
           '<div class="sc-row">' +
             '<span class="sc-ico sc-ico-red">' + icon('phoneOff', 24) + '</span>' +

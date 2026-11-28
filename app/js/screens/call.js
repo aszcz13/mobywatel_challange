@@ -344,9 +344,9 @@
       '<div class="cl-lk-wall" aria-hidden="true"></div>' +
       '<div class="cl-lk-in">' +
         '<div class="cl-lk-ico" aria-hidden="true">' + ic('lock', 44) + '</div>' +
-        '<h1 class="cl-lk-title">Blokada awaryjna włączona na 24 godziny</h1>' +
+        '<h1 class="cl-lk-title">Blokada awaryjna włączona</h1>' +
         '<div class="cl-lk-count">' +
-          '<span class="cl-lk-lbl">Blokada wygaśnie za</span>' +
+          '<span class="cl-lk-lbl">Blokada na 24 godziny wygaśnie za</span>' +
           '<span class="cl-lk-time" data-count role="timer" aria-live="off">--:--:--</span>' +
           '<span class="cl-lk-until" data-until></span>' +
         '</div>' +
@@ -465,7 +465,7 @@
           frameHtml('L') +
         '</figure>' +
         '<figure class="cl-dp">' +
-          '<figcaption class="cl-cap cl-cap-warn" data-cap-r><i aria-hidden="true"></i><span>Prawdziwy numer, ale nikt nie zgłosił tej rozmowy</span></figcaption>' +
+          '<figcaption class="cl-cap cl-cap-warn" data-cap-r><i aria-hidden="true"></i><span>Numer prawdziwy, ale rozmowa niezgłoszona</span></figcaption>' +
           frameHtml('R') +
         '</figure>' +
       '</div>' +

@@ -166,7 +166,7 @@
               '<div class="pr-live"><span class="pr-live-dot" aria-hidden="true"></span>NA ŻYWO</div>' +
             '</div>' +
             '<p class="pr-caveat">' + MO.ui.icon('info', 16) + '<span>Zrzut ekranu zatrzymuje ten czas. Kontroler od razu to zauważy.</span></p>' +
-            '<button type="button" class="pr-cta" data-qr>' + MO.ui.icon('qr', 22) + '<span>Pokaż kod QR do weryfikacji</span></button>' +
+            '<button type="button" class="pr-cta" data-qr>' + MO.ui.icon('qr', 22) + '<span>Pokaż kod do weryfikacji</span></button>' +
             '<div class="pr-micro" aria-hidden="true">' + micro + '</div>' +
             MO.ui.techTag(['enclave', 'sdjwt']) +
           '</div>' +
@@ -379,7 +379,7 @@
             '<h1 class="pr-qr-title" tabindex="-1">Kod do weryfikacji</h1>' +
             '<p class="pr-qr-doc">' + esc(doc.name) + '</p>' +
           '</div>' +
-          '<div class="pr-qr-tile" data-tile role="img" aria-label="Kod QR do weryfikacji dokumentu">' +
+          '<div class="pr-qr-tile" data-tile role="img" aria-label="Kod do weryfikacji dokumentu">' +
             '<div class="pr-qr-svg" data-svg></div>' +
             '<div class="pr-qr-beam" data-beam aria-hidden="true"></div>' +
             '<div class="pr-qr-ok" data-ok aria-hidden="true">' + MO.ui.icon('check', 22) + '</div>' +

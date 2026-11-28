@@ -1161,3 +1161,18 @@ html.tech-on .tech {
 @media (max-height: 620px) {
   .phone { height: 100dvh; }
 }
+
+/* Fokus programowy routera na nagłówku: nigdy obrysu (także na ciemnych ekranach). */
+.phone h1[tabindex="-1"]:focus,
+.phone h1[tabindex="-1"]:focus-visible,
+.phone .hdr-bar-title[tabindex="-1"]:focus,
+.phone .hdr-bar-title[tabindex="-1"]:focus-visible,
+.phone[data-layer="os"] h1[tabindex="-1"]:focus-visible,
+.phone[data-screen="lock"] h1[tabindex="-1"]:focus-visible,
+.phone[data-screen^="present"] h1[tabindex="-1"]:focus-visible { outline: none; box-shadow: none; }
+
+/* Architektura FAB: kompaktowy (ikona), żeby nie zasłaniał treści; na ekranach bez zakładek niżej. */
+.sc-arch-fab { width: 48px; height: 48px; padding: 0; justify-content: center; opacity: .92; }
+.sc-arch-fab > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.phone[data-screen="security"] .sc-arch-fab, .phone[data-screen="history"] .sc-arch-fab,
+.phone[data-screen="future"] .sc-arch-fab, .phone[data-screen="settings"] .sc-arch-fab { bottom: 44px; right: 14px; }
