@@ -122,7 +122,7 @@
     if (key === 'red') {
       acts = '<div class="cl-acts"><button type="button" class="cl-act cl-act-red" data-act="cert">Zgłoś do CERT</button></div>';
     } else if (key === 'yellow') {
-      acts = '<div class="cl-acts"><button type="button" class="cl-act cl-act-amber" data-act="info">Zadzwoń na oficjalną infolinię ZUS 22 560 16 00</button></div>';
+      acts = '<div class="cl-acts"><button type="button" class="cl-act cl-act-amber" data-act="info">Zadzwoń na oficjalną infolinię ZUS 22\u00a0560\u00a016\u00a000</button></div>';
     }
     return '<div class="cl-verdict">' +
       '<div class="cl-vhead">' +

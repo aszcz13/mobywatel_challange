@@ -222,7 +222,7 @@
 .cl-v-yellow .cl-shield { background: rgba(26, 18, 0, .1); }
 .cl-vtxt { display: flex; flex-direction: column; min-width: 0; }
 .cl-vsub { font: 600 13px/16px var(--sans); letter-spacing: .02em; opacity: .88; }
-.cl-vtitle { margin-top: 3px; font: 800 23px/28px var(--sans); letter-spacing: -.015em; }
+.cl-vtitle { margin-top: 3px; font: 800 23px/28px var(--sans); letter-spacing: -.015em; text-wrap: balance; }
 .cl-speak {
   flex: 0 0 auto;
   width: 48px;
@@ -412,7 +412,7 @@
   font: 800 20px/1 var(--sans);
 }
 .cl-kubachip b { display: block; font: 700 17px/22px var(--sans); }
-.cl-kubachip span { display: block; font: 500 15px/20px var(--sans); opacity: .85; }
+.cl-kubachip > div > span { display: block; font: 500 15px/20px var(--sans); opacity: .85; }
 
 /* ---------- Telefon Kuby ---------- */
 .cl-kb {
