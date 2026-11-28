@@ -603,10 +603,11 @@
   .cl-dp { display: none; width: 100%; zoom: 1 !important; }
   .cl-dp.is-on { display: flex; }
   .cl-dp .cl-cap { white-space: normal; text-align: center; }
+  .cl-dual-exit { flex: 0 0 auto; white-space: nowrap; padding: 0 14px; }
+  .cl-dual-ttl b { font-size: 16px; line-height: 22px; }
   .cl-dual .cl-frame {
     width: 100%;
-    height: calc(100dvh - 250px);
-    min-height: 480px;
+    height: 800px;
     border-radius: 34px;
     box-shadow: 0 0 0 1px var(--hair);
   }
