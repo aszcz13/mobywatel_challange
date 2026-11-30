@@ -48,7 +48,10 @@
       '<details class="dr-scenario">' +
         '<summary><span>Scenariusz demo (60 s)</span><span class="dr-chev" aria-hidden="true">▾</span></summary>' +
         '<ol class="dr-steps">' + DEMO_SCENARIO.map(function (s) { return '<li>' + s.replace(/</g, '&lt;') + '</li>'; }).join('') + '</ol>' +
-      '</details>';
+      '</details>' +
+      '<footer class="dr-credits">Oparte na prototypie mobywatel.ai (MIT, J. Cieszyński). ' +
+        '<a href="LICENSE-benchmark.txt">Pełna treść licencji MIT</a>. ' +
+        'Godło i oznaczenia mObywatela użyte wyłącznie poglądowo.</footer>';
     host.appendChild(inner);
     return host;
   }

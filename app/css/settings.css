@@ -11,16 +11,18 @@
   position: sticky;
   top: 0;
   z-index: 6;
-  height: 48px;
-  margin-bottom: -48px;
+  height: 56px;
+  margin-bottom: -56px;
   background: var(--bg);
   pointer-events: none;
 }
+/* Nagłówek zaczyna się pod paskiem stanu (50 px) z zapasem, także przy przewijaniu treść nie wchodzi pod zegar. */
+.st-screen > .hdr { padding-top: 64px; }
 
 /* ---------- Makieta na żywo: sticky, pod nagłówkiem ---------- */
 .st-live {
   position: sticky;
-  top: 48px;
+  top: 56px;
   z-index: 5;
   display: flex;
   flex-direction: column;

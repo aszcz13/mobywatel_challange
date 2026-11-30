@@ -1038,6 +1038,8 @@ html.tech-on .tech {
   font: 600 15px var(--sans);
   color: var(--ink);
 }
+.dr-credits { margin: 4px 2px 0; font: 500 12px/17px var(--sans); color: var(--ink2); }
+.dr-credits a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .dr-scenario {
   padding: 12px 14px;
   border-radius: 18px;
@@ -1097,6 +1099,50 @@ html.tech-on .tech {
   font: 500 13px/18px var(--sans);
   color: #4a4d59;
   pointer-events: none;
+}
+.disclaimer a { pointer-events: auto; color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.disclaimer a:focus-visible { outline: 2px solid #4a4d59; outline-offset: 2px; border-radius: 2px; }
+
+/* Jednorazowa podpowiedź na ekranie blokady (main.js). Tylko na ekranie blokady. */
+.fx-hint {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 104px;
+  z-index: 97;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 8px 10px 14px;
+  border-radius: 16px;
+  background: rgba(14, 16, 34, .74);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: #fff;
+  box-shadow: 0 10px 26px -12px rgba(0, 0, 0, .55), inset 0 0 0 1px rgba(255, 255, 255, .12);
+  font: 500 13px/18px var(--sans);
+  animation: fxIn .42s var(--ease) both;
+}
+.fx-hint-text { flex: 1; min-width: 0; margin: 0; }
+.fx-hint-x {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  margin: -2px -2px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .16);
+  color: #fff;
+  font: 500 18px/28px var(--sans);
+  text-align: center;
+  cursor: pointer;
+}
+.fx-hint-x:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.phone:not([data-screen="lock"]) .fx-hint { display: none; }
+@keyframes fxIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
 }
 
 /* ---------- Widok dwóch telefonów (kontener; zawartość w call.js) ---------- */

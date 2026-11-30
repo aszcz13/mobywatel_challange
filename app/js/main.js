@@ -27,6 +27,49 @@
     document.documentElement.style.setProperty('--k', k.toFixed(3));
   }
 
+  /* Jednorazowa podpowiedź na ekranie blokady (zapamiętana w localStorage; bez niej działa normalnie). */
+  var HINT_KEY = 'mo-hint-lock-v1';
+
+  function hintSeen() {
+    try { return window.localStorage.getItem(HINT_KEY) === '1'; } catch (e) { return false; }
+  }
+
+  function hintRemember() {
+    try { window.localStorage.setItem(HINT_KEY, '1'); } catch (e) { /* prywatne okno: podpowiedź wróci */ }
+  }
+
+  function firstHint() {
+    if (hintSeen()) return;
+    var phone = document.getElementById('phone');
+    if (!phone) return;
+    var mobile = !!(window.matchMedia && window.matchMedia('(max-width: 520px)').matches);
+    var tail = mobile
+      ? 'Trzy szybkie stuknięcia w zegar otwierają panel pokazu.'
+      : 'Panel po prawej prowadzi przez pokaz.';
+
+    var hint = document.createElement('div');
+    hint.className = 'fx-hint';
+    hint.setAttribute('role', 'note');
+
+    var text = document.createElement('p');
+    text.className = 'fx-hint-text';
+    text.textContent = 'Dotknij karty legitymacji, żeby ją okazać — bez odblokowania. ' + tail;
+
+    var close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'fx-hint-x';
+    close.setAttribute('aria-label', 'Zamknij podpowiedź');
+    close.textContent = '×';
+    close.addEventListener('click', function () {
+      hintRemember();
+      if (hint.parentNode) hint.parentNode.removeChild(hint);
+    });
+
+    hint.appendChild(text);
+    hint.appendChild(close);
+    phone.appendChild(hint);
+  }
+
   function boot() {
     fit();
     window.addEventListener('resize', fit);
@@ -48,6 +91,7 @@
       if (['ekran', 'reset', 'osoba', 'tech', 'demo'].indexOf(k) === -1) startParams[k] = params[k];
     });
     MO.router.go(start, startParams, { transition: 'none', replace: true });
+    firstHint();
   }
 
   if (document.readyState === 'loading') {

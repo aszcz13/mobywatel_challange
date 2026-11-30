@@ -82,7 +82,7 @@
     kacper: {
       id: 'kacper', imie: 'Kacper', wolacz: 'Kacprze', nazwisko: 'Zieliński', wiek: 20, miasto: 'Gdańsk',
       opis: 'Gdańsk, 20 lat, student.',
-      photo: 'assets/foto-kacper.jpg', simpleMode: false,
+      photo: 'assets/foto-kacper.svg', simpleMode: false,
       docs: [
         {
           id: 'dowod', name: 'mDowód', short: 'Dowód', issuer: 'Prezydent Miasta Gdańska',

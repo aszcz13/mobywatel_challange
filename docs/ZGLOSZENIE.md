@@ -199,7 +199,7 @@ Legenda: ✅ spełnione i sprawdzone w repo, ⚠️ wymaga Twojej akcji lub nies
 | Uczciwość co do AI | ✅ | Opisy i pole "Polskie modele" mówią wprost: scenariusz w prototypie, architektura docelowa. W kodzie: ekran "Architektura", przełącznik "Pokaż, jak to działa" | Nie dopisuj do formularza, że Bielik czy PLLuM "działają" |
 | Cytaty prawne | ✅ | `app/js/data.js` (`MO.data.LEGAL`), `verified: true`, sprawdzone w API ELI Sejmu (api.sejm.gov.pl/eli) i w Urzędzie Publikacji UE | Jeśli zmieniasz cytat, sprawdź go ponownie |
 | Głos po polsku | ✅ / ⚠️ | W prototypie to synteza mowy przeglądarki (`speechSynthesis`, `app/js/ui.js`), nie ElevenLabs. W opisie tak jest napisane | Jakość głosu zależy od telefonu jurora. Nie obiecuj głosu ElevenLabs |
-| Prawa do materiałów: kod benchmarku (MIT) | ⚠️ | Licencja jest w `vendor/benchmark/LICENSE` (MIT, Janusz Cieszyński). **W `app/` nie ma pliku `LICENSE-benchmark.txt`**, a wdrażany jest tylko katalog `app/`. W stopce aplikacji jest informacja o koncepcji, ale nie o licencji benchmarku | Skopiuj `vendor/benchmark/LICENSE` do `app/LICENSE-benchmark.txt` i dodaj do stopki zdanie o oparciu wyglądu na benchmarku (MIT), zanim wdrożysz. Licencja MIT wymaga zachowania noty autorskiej |
+| Prawa do materiałów: kod benchmarku (MIT) | ✅ | `app/LICENSE-benchmark.txt` (MIT, Janusz Cieszyński) + przypis w stopce aplikacji (desktop) i w panelu reżysera (telefon). Zdjęcie osoby z benchmarku zastąpione grafiką `foto-kacper.svg` | Nic |
 | Prawa do materiałów: godło i znaki mObywatela | ⚠️ ryzyko resztkowe | Grafiki kart i logo w `app/assets/` pochodzą z benchmarku organizatora, użyte poglądowo, tak jak w jego prototypie. Aplikacja ma wyraźne oznaczenie koncepcji | Zaakceptuj ryzyko albo podmień logo na neutralne. Nie używaj znaków poza prototypem (np. w filmie jako własnej marce) |
 | Prawa do materiałów: zdjęcia | ✅ | `app/assets/foto-halina.svg` to ilustracja. `foto-kacper.jpg` jest kopią z paczki benchmarku (`vendor/benchmark/mockup/assets/foto-kacper.jpg`, MIT) | Nic |
 | Test w oknie prywatnym | ⚠️ | Aplikacja używa `localStorage` z obsługą braku dostępu (stan), ale tego nie przeklikałem | Zrób test z pkt D |
@@ -211,7 +211,7 @@ Legenda: ✅ spełnione i sprawdzone w repo, ⚠️ wymaga Twojej akcji lub nies
 
 ## D. Przed wysłaniem: 10 minut
 
-1. **Dodaj licencję benchmarku** (2 min): skopiuj `vendor/benchmark/LICENSE` do `app/LICENSE-benchmark.txt` i dopisz zdanie w stopce aplikacji. Zatwierdź zmianę.
+1. **Licencja benchmarku**: już zrobione (`app/LICENSE-benchmark.txt` + przypis w stopce). Nic nie rób.
 2. **Wdróż** (2 min): Vercel (`vercel --prod`, katalog wyjściowy `app` jest w `vercel.json`) albo Netlify (`netlify.toml`, publikacja `app`). Zapisz adres https jako `<LINK>`.
 3. **Okno incognito na laptopie** (1 min): otwórz `<LINK>/`, `<LINK>/?demo=dual`, `<LINK>/?ekran=call&verdict=yellow`. Żadnego logowania, żadnych błędów w konsoli, ekran blokady widać od razu.
 4. **Telefon, tryb prywatny** (2 min): otwórz `<LINK>/` na własnym telefonie (najlepiej Android i iOS, jeśli masz oba). Dotknij karty legitymacji, kliknij trzy razy zegar w pasku statusu i sprawdź, że otwiera się panel reżysera.

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 380" role="img" aria-label="Zdjęcie poglądowe: młody mężczyzna">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#dfe2e7"/>
+      <stop offset="1" stop-color="#c5cad2"/>
+    </linearGradient>
+    <linearGradient id="jacket" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6f7581"/>
+      <stop offset="1" stop-color="#585e69"/>
+    </linearGradient>
+  </defs>
+  <rect width="300" height="380" fill="url(#bg)"/>
+  <!-- ramiona i kurtka -->
+  <path d="M36 380 C40 306 76 268 130 256 L170 256 C224 268 260 306 264 380 Z" fill="url(#jacket)"/>
+  <!-- kołnierz koszuli -->
+  <path d="M122 258 L150 298 L178 258 Z" fill="#e6e9ee"/>
+  <!-- szyja -->
+  <path d="M133 196 L133 258 L167 258 L167 196 Z" fill="#9ea4ae"/>
+  <!-- uszy -->
+  <ellipse cx="94" cy="146" rx="9" ry="14" fill="#9ea4ae"/>
+  <ellipse cx="206" cy="146" rx="9" ry="14" fill="#9ea4ae"/>
+  <!-- głowa -->
+  <ellipse cx="150" cy="146" rx="57" ry="68" fill="#aab0ba"/>
+  <!-- włosy: krótkie, z przedziałkiem -->
+  <path d="M91 130 C88 86 114 58 150 58 C188 58 214 84 209 130 C204 108 190 92 162 90 C136 88 108 98 91 130 Z" fill="#4d525c"/>
+  <path d="M91 130 C90 118 92 106 96 98 C100 112 102 122 104 132 Z" fill="#454a54"/>
+  <path d="M209 130 C210 118 208 106 204 98 C200 112 198 122 196 132 Z" fill="#454a54"/>
+</svg>
