@@ -1,4 +1,6 @@
-# Zgłoszenia na mObywatel Challenge: gotowe teksty
+# Zgłoszenie na mObywatel Challenge: gotowe teksty
+
+> **Wysyłamy JEDNO zgłoszenie: A1 „Okaż, nie pokaż”.** Funkcja „Kto do mnie dzwoni?” jest w nim dodatkiem (akapit DODATEK). Sekcje A2/B2 zostają tylko jako zapas.
 
 Stan na 30.11.2026. **Termin mija dziś, do końca dnia czasu polskiego.** Każda koncepcja to osobne zgłoszenie na https://mobywatel.ai. W tekstach `<LINK>` zastąp adresem https wdrożonej aplikacji (bez końcowego ukośnika, np. `https://nazwa.vercel.app`).
 
@@ -6,7 +8,7 @@ Liczby znaków (Python `len`, limit pola "Opis" to 30-4000):
 
 | Pole | Zgłoszenie 1 | Zgłoszenie 2 |
 |---|---|---|
-| Opis | **3629** znaków | **3195** znaków |
+| Opis | **3966** znaków | **3195** znaków |
 | Polskie modele i technologie (limit 1000) | 706 | 623 |
 
 Reguły, które pilnowałem: opisuję tylko to, co jest w kodzie `app/`. Nie ma żywego AI ani backendu, a Bielik, PLLuM, ElevenLabs i ELI są scenariuszem i architekturą docelową. Pole Opis jest zwykłym tekstem (bez Markdowna), więc nagłówki są wersalikami. Znaki "✓" są w tekście celowo, a jeśli formularz je psuje, usuń je.
@@ -25,7 +27,7 @@ Reguły, które pilnowałem: opisuję tylko to, co jest w kodzie `app/`. Nie ma 
 Okaż, nie pokaż: dokument na ekranie blokady
 ```
 
-**Opis** (3629 znaków):
+**Opis** (3966 znaków):
 ```
 Halina ma 76 lat i jedzie autobusem w Siedlcach. Wchodzi kontroler. Żeby pokazać legitymację emeryta, Halina musi odblokować telefon, otworzyć aplikację, znaleźć dokument i go otworzyć. Z kontrolerem za plecami, z torbą w drugiej ręce. A kontroler i tak zobaczy cały dokument, łącznie z PESEL-em i adresem, choć potrzebuje jednej informacji: czy ulga się należy.
 
@@ -55,6 +57,9 @@ PODSTAWA PRAWNA I PRYWATNOŚĆ
 - Rozporządzenie eIDAS 2 (UE 2024/1183), art. 5a ust. 4 lit. a: selektywne ujawnianie danych w europejskim portfelu tożsamości.
 - Ustawa o aplikacji mObywatel (Dz.U. 2023 poz. 1234), art. 7 ust. 4-5.
 - Ustawa o uprawnieniach do ulgowych przejazdów (Dz.U. 1992 nr 54 poz. 254): ulga wynika ze statusu, nie z PESEL-u.
+
+DODATEK W TYM SAMYM PROTOTYPIE
+Kafel "Kto do mnie dzwoni?" na ekranie startowym Haliny (i sekcja "Dodatek" w panelu reżysera) pokazuje, jak mObywatel mógłby chronić seniorów przed oszustami podszywającymi się pod ZUS: sprawdza połączenie, a nie sam numer, i daje przycisk "Ktoś mnie naciska", który blokuje przelewy i powiadamia wnuka.
 
 CO JEST A CO NIE
 To klikalna koncepcja w przeglądarce, bez backendu i bez logowania. Wszystkie dane są fikcyjne, a Face ID, QR i rozmowa z asystentem są scenariuszem. Nie jest to oficjalna aplikacja mObywatel.

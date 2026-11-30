@@ -621,7 +621,7 @@
   }
 
   try {
-    MO.director.section('calls', 'Zgłoszenie 2: Kto do mnie dzwoni?', 70);
+    MO.director.section('calls', 'Dodatek: Kto do mnie dzwoni?', 70);
     MO.director.button('calls', 'Dzwoni ZUS (prawdziwy)', function () { showCall('green'); },
       { hint:'Zielony: rozmowa zarejestrowana w urzędzie.' });
     MO.director.button('calls', 'Dzwoni oszust (spoofing)', function () { showCall('red'); },
