@@ -2,7 +2,7 @@
 
 > **Wysyłamy JEDNO zgłoszenie: A1 „Okaż, nie pokaż”.** Funkcja „Kto do mnie dzwoni?” jest w nim dodatkiem (akapit DODATEK). Sekcje A2/B2 zostają tylko jako zapas.
 
-Stan na 30.11.2026. **Termin mija dziś, do końca dnia czasu polskiego.** Każda koncepcja to osobne zgłoszenie na https://mobywatel.ai. W tekstach `<LINK>` zastąp adresem https wdrożonej aplikacji (bez końcowego ukośnika, np. `https://nazwa.vercel.app`).
+Stan na 30.11.2026. **Termin mija dziś, do końca dnia czasu polskiego.** Każda koncepcja to osobne zgłoszenie na https://mobywatel.ai. W tekstach `https://mobywatelkoncept.netlify.app` zastąp adresem https wdrożonej aplikacji (bez końcowego ukośnika, np. `https://nazwa.vercel.app`).
 
 Liczby znaków (Python `len`, limit pola "Opis" to 30-4000):
 
@@ -42,7 +42,7 @@ CO JEST W PROTOTYPIE
 
 JAK PRZEKLIKAĆ W 60 SEKUND
 1. Otwórz link. Zobaczysz zablokowany telefon Haliny. Dotknij karty "Legitymacja": pełny ekran z ruchomą poświatą, bez PIN-u.
-2. Wróć. Obok telefonu (na komórce: trzy szybkie dotknięcia zegara w pasku statusu) jest panel reżysera. Kliknij "3 Ustawienia", przesuń poziom legitymacji z "Sam status" na "Status i dane": makieta pokazuje imię, nazwisko i datę urodzenia, nigdy PESEL.
+2. Wróć. Obok telefonu (na komórce: trzy szybkie dotknięcia zegara w pasku statusu) jest panel reżysera. Kliknij "3 Ustawienia", zmień poziom legitymacji z "Sam status" na "Status i dane": makieta pokazuje imię, nazwisko i datę urodzenia, nigdy PESEL.
 3. W panelu: "Symuluj zrzut ekranu" (zamrożony zegar ujawnia zrzut), potem "Zgubiony telefon" (podgląd znika).
 4. Włącz "Pokaż, jak to działa", żeby zobaczyć etykiety technologii. W "Więcej" jest ekran "Porównanie z dzisiejszą aplikacją" i "Architektura".
 
@@ -69,7 +69,7 @@ Wykonalność: widżet systemowy (WidgetKit, Glance), klucze w Secure Enclave i 
 
 **Link do klikalnego prototypu:**
 ```
-<LINK>/
+https://mobywatelkoncept.netlify.app/
 ```
 
 **Dodatkowy link:** film z sekcji B1 (np. niepubliczny link YouTube lub Vimeo, bez logowania). Jeśli nie zdążysz z filmem, zostaw puste: pole jest opcjonalne.
@@ -135,9 +135,9 @@ Wykonalność: wymaga rejestru połączeń po stronie urzędów (urzędnik rejes
 
 **Link do klikalnego prototypu** (widok dwóch telefonów, ten sam kod co zgłoszenie 1):
 ```
-<LINK>/?demo=dual
+https://mobywatelkoncept.netlify.app/?demo=dual
 ```
-Alternatywa, jeśli chcesz od razu żółty werdykt na jednym telefonie: `<LINK>/?ekran=call&verdict=yellow`.
+Alternatywa, jeśli chcesz od razu żółty werdykt na jednym telefonie: `https://mobywatelkoncept.netlify.app/?ekran=call&verdict=yellow`.
 
 **Dodatkowy link:** film z sekcji B2.
 
@@ -167,7 +167,7 @@ Format: nagranie ekranu telefonu (pionowo 9:16) lub okna przeglądarki z panelem
 | 27-33 s | Panel: "Symuluj zrzut ekranu". Zrzut z zamrożonym zegarem obok żywego widoku | "Zrzut ekranu zdradza się sam: zegar na nim stoi." |
 | 33-39 s | Panel: "Zgubiony telefon". Podgląd znika z ekranu blokady | "Telefon zgubiony? Podgląd wyłączasz jednym ruchem. Sam wygasa też po 24 godzinach." |
 | 39-48 s | Więcej, "Porównanie z dzisiejszą aplikacją", "Uruchom porównanie". Dwa tory, wynik około 2 s i 14 s | "Dziś pięć kroków. Tu jedno. Czasy w prototypie są założone, nie zmierzone." |
-| 48-55 s | Włączony "Pokaż, jak to działa", etykiety technologii. Napis końcowy z linkiem | "To klikalna koncepcja. Przejrzyj ją sam: <LINK>" |
+| 48-55 s | Włączony "Pokaż, jak to działa", etykiety technologii. Napis końcowy z linkiem | "To klikalna koncepcja. Przejrzyj ją sam: https://mobywatelkoncept.netlify.app" |
 
 Przed nagraniem zrób "Zresetuj demo" w panelu.
 
@@ -179,7 +179,7 @@ Przed nagraniem zrób "Zresetuj demo" w panelu.
 | 8-18 s | Lewy: zielony "Bezpiecznie", kod rozmowy 4821. Prawy: żółty "Uwaga" | "Po lewej urzędnik zarejestrował rozmowę, więc jest kod. Po prawej nikt jej nie zgłosił." |
 | 18-30 s | Na prawym przytrzymanie "Ktoś mnie naciska" przez 2 s, pasek się wypełnia. Blokada awaryjna, potem telefon Kuby z powiadomieniem | "Halina przytrzymuje przycisk. Blokada na 24 godziny, a wnuk dostaje powiadomienie." |
 | 30-38 s | "Dlaczego to widzę?": baza DNO, karta podstawy prawnej | "Sprawdzamy rozmowę, nie numer. Podstawa: ustawa o zwalczaniu nadużyć, Dz.U. 2023 poz. 1703." |
-| 38-45 s | Napis końcowy z linkiem | "Rejestr połączeń i baza DNO to w prototypie scenariusz. Klikalne demo: <LINK>/?demo=dual" |
+| 38-45 s | Napis końcowy z linkiem | "Rejestr połączeń i baza DNO to w prototypie scenariusz. Klikalne demo: https://mobywatelkoncept.netlify.app/?demo=dual" |
 
 ---
 
@@ -193,8 +193,8 @@ Legenda: ✅ spełnione i sprawdzone w repo, ⚠️ wymaga Twojej akcji lub nies
 | Bez logowania | ✅ | Brak backendu, brak ekranu logowania. Face ID i QR są symulacją | Sprawdź w oknie incognito (pkt D) |
 | Link https | ⚠️ | `vercel.json` i `netlify.toml` publikują katalog `app/`. https daje hosting | Wdróż i skopiuj adres https. Link `http://` lub `localhost` jest nieprawidłowy |
 | Działa na Androidzie, iOS i desktopie | ⚠️ | CSS: pełny ekran bez ramki przy szerokości do 520 px, ramka telefonu z panelem na desktopie (`app/css/base.css`, `app/js/main.js`). Nie testowałem na urządzeniach | Otwórz link na własnym telefonie (Android lub iOS) i na laptopie. Poświata reagująca na przechylenie ma animację zastępczą, ale sprawdź też iOS |
-| Link bezpośredni do zgłoszenia 1 | ✅ | `<LINK>/` otwiera ekran blokady (`app/js/main.js`) | Wklej w formularzu |
-| Link bezpośredni do zgłoszenia 2 | ✅ | `<LINK>/?demo=dual` oraz `<LINK>/?ekran=call&verdict=yellow` (`app/js/screens/call.js`, `initFromUrl`) | Wklej w drugim formularzu. Sprawdź oba w incognito |
+| Link bezpośredni do zgłoszenia 1 | ✅ | `https://mobywatelkoncept.netlify.app/` otwiera ekran blokady (`app/js/main.js`) | Wklej w formularzu |
+| Link bezpośredni do zgłoszenia 2 | ✅ | `https://mobywatelkoncept.netlify.app/?demo=dual` oraz `https://mobywatelkoncept.netlify.app/?ekran=call&verdict=yellow` (`app/js/screens/call.js`, `initFromUrl`) | Wklej w drugim formularzu. Sprawdź oba w incognito |
 | Panel reżysera dostępny dla jury na telefonie | ⚠️ | Trzy dotknięcia zegara w pasku statusu lub `?rezyser=1` (`app/js/director.js`) | W opisie podałem tę wskazówkę. Sprawdź na telefonie, że działa |
 | Dane fikcyjne | ✅ | `app/js/data.js`: fikcyjne nazwiska, PESEL-e, adresy. Komentarz w pliku | Nie wstawiaj do filmu własnych danych |
 | Informacja "nie oficjalna aplikacja" | ✅ | `app/index.html` (`.disclaimer`): "Koncepcja konkursowa mObywatel Challenge · nie jest to oficjalna aplikacja mObywatel · dane fikcyjne". Powtórzone w opisie | Nic |
@@ -217,11 +217,11 @@ Legenda: ✅ spełnione i sprawdzone w repo, ⚠️ wymaga Twojej akcji lub nies
 ## D. Przed wysłaniem: 10 minut
 
 1. **Licencja benchmarku**: już zrobione (`app/LICENSE-benchmark.txt` + przypis w stopce). Nic nie rób.
-2. **Wdróż** (2 min): Vercel (`vercel --prod`, katalog wyjściowy `app` jest w `vercel.json`) albo Netlify (`netlify.toml`, publikacja `app`). Zapisz adres https jako `<LINK>`.
-3. **Okno incognito na laptopie** (1 min): otwórz `<LINK>/`, `<LINK>/?demo=dual`, `<LINK>/?ekran=call&verdict=yellow`. Żadnego logowania, żadnych błędów w konsoli, ekran blokady widać od razu.
-4. **Telefon, tryb prywatny** (2 min): otwórz `<LINK>/` na własnym telefonie (najlepiej Android i iOS, jeśli masz oba). Dotknij karty legitymacji, kliknij trzy razy zegar w pasku statusu i sprawdź, że otwiera się panel reżysera.
+2. **Wdróż** (2 min): Vercel (`vercel --prod`, katalog wyjściowy `app` jest w `vercel.json`) albo Netlify (`netlify.toml`, publikacja `app`). Zapisz adres https jako `https://mobywatelkoncept.netlify.app`.
+3. **Okno incognito na laptopie** (1 min): otwórz `https://mobywatelkoncept.netlify.app/`, `https://mobywatelkoncept.netlify.app/?demo=dual`, `https://mobywatelkoncept.netlify.app/?ekran=call&verdict=yellow`. Żadnego logowania, żadnych błędów w konsoli, ekran blokady widać od razu.
+4. **Telefon, tryb prywatny** (2 min): otwórz `https://mobywatelkoncept.netlify.app/` na własnym telefonie (najlepiej Android i iOS, jeśli masz oba). Dotknij karty legitymacji, kliknij trzy razy zegar w pasku statusu i sprawdź, że otwiera się panel reżysera.
 5. **Przeklikaj 60 sekund z opisu** (1 min): okazanie, ustawienia, zgubiony telefon, porównanie. Sprawdź, że kroki w opisie zgadzają się z tym, co widzisz.
-6. **Zamień `<LINK>`** (30 s): w obu opisach i na filmie. W pliku tej instrukcji `<LINK>` występuje w sekcjach A i B.
+6. **Zamień `https://mobywatelkoncept.netlify.app`** (30 s): w obu opisach i na filmie. W pliku tej instrukcji `https://mobywatelkoncept.netlify.app` występuje w sekcjach A i B.
 7. **Wklej i sprawdź licznik** (1 min): opis 1 ma 3629 znaków, opis 2 ma 3195. Formularz zaakceptuje do 4000.
 8. **Uzupełnij dane i zgody**, wyślij zgłoszenie 1, potem 2. Zrób zrzut potwierdzenia lub zachowaj e-mail z potwierdzeniem.
 9. **Film (opcjonalnie)**: jeśli go nagrasz, ustaw niepubliczny link bez logowania i dodaj do obu zgłoszeń (każde ma własny skrypt w sekcji B).
