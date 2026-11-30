@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 380" role="img" aria-label="Zdjęcie poglądowe: starsza kobieta">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d9dde4"/>
+      <stop offset="1" stop-color="#c3c9d3"/>
+    </linearGradient>
+    <linearGradient id="cloth" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5d6470"/>
+      <stop offset="1" stop-color="#474d58"/>
+    </linearGradient>
+  </defs>
+  <rect width="300" height="380" fill="url(#bg)"/>
+  <!-- ramiona i bluzka -->
+  <path d="M30 380 C34 300 70 262 124 250 L176 250 C230 262 266 300 270 380 Z" fill="url(#cloth)"/>
+  <!-- kołnierz -->
+  <path d="M116 252 L150 292 L184 252 Z" fill="#e9ecf1"/>
+  <!-- szyja -->
+  <path d="M130 200 L130 256 L170 256 L170 200 Z" fill="#b9a089"/>
+  <!-- włosy z tyłu (upięte, siwe) -->
+  <ellipse cx="150" cy="134" rx="78" ry="86" fill="#b9bec7"/>
+  <circle cx="150" cy="60" r="20" fill="#aeb4be"/>
+  <!-- twarz -->
+  <ellipse cx="150" cy="150" rx="60" ry="72" fill="#c9ab91"/>
+  <!-- grzywka i boki włosów -->
+  <path d="M90 136 C94 84 130 72 150 74 C178 74 212 92 210 138 C196 110 164 102 146 104 C126 106 104 114 90 136 Z" fill="#d4d8de"/>
+  <path d="M90 136 C86 170 92 196 104 206 L104 150 Z" fill="#c4c9d1"/>
+  <path d="M210 136 C214 170 208 196 196 206 L196 150 Z" fill="#c4c9d1"/>
+  <!-- oczy -->
+  <ellipse cx="124" cy="152" rx="6" ry="4.2" fill="#3b3a40"/>
+  <ellipse cx="176" cy="152" rx="6" ry="4.2" fill="#3b3a40"/>
+  <path d="M114 142 C120 137 128 137 132 140" stroke="#8c7a6b" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <path d="M168 140 C172 137 180 137 186 142" stroke="#8c7a6b" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <!-- okulary -->
+  <circle cx="124" cy="152" r="16" fill="none" stroke="#5a5f69" stroke-width="2.4"/>
+  <circle cx="176" cy="152" r="16" fill="none" stroke="#5a5f69" stroke-width="2.4"/>
+  <path d="M140 150 Q150 144 160 150" fill="none" stroke="#5a5f69" stroke-width="2.4"/>
+  <!-- nos i usta -->
+  <path d="M150 158 Q146 176 152 180" fill="none" stroke="#a88d76" stroke-width="2" stroke-linecap="round"/>
+  <path d="M132 198 Q150 208 168 198" fill="none" stroke="#9a5f58" stroke-width="3" stroke-linecap="round"/>
+  <!-- policzki -->
+  <circle cx="110" cy="182" r="9" fill="#d9a793" opacity=".35"/>
+  <circle cx="190" cy="182" r="9" fill="#d9a793" opacity=".35"/>
+</svg>
